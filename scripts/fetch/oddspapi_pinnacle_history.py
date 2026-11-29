@@ -5,7 +5,8 @@ For every finished 2026 NFL fixture: /fixtures (team names; about 1 request per 
 /historical-odds with Pinnacle only (free, 5.5 s apart). Per game it records the main full-game home
 spread at a few offsets before kickoff plus the first snapshot time, to
 data/lines/oddspapi_pinnacle_history.csv, and a summary to docs/evidence/pinnacle_history/summary.md.
-Refuses to run if fewer than MIN_LEFT of the month's requests remain (the key is shared with kmodel).
+Incremental: if the CSV exists, only games not already in it are fetched, starting one day before
+its latest kickoff (about 1-2 metered requests a week). Refuses to run if fewer than MIN_LEFT of the month's requests remain (the key is shared with kmodel).
 Never prints the key. Run from GitHub Actions only (the sandbox cannot reach the API).
 """
 from __future__ import annotations
@@ -55,6 +56,20 @@ def game_row(fixture: dict, home: str, away: str, hist: dict, smap: dict) -> dic
     return row
 
 
+def load_existing(path=CSV_OUT) -> list[dict]:
+    if not Path(path).exists():
+        return []
+    with open(path, newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def window_start(existing: list[dict], default=SEASON_START) -> dt.datetime:
+    """One day before the latest kickoff already stored, else the season start."""
+    ks = [op.parse_ts(r["kickoff_utc"]) for r in existing if r.get("kickoff_utc")]
+    ks = [k for k in ks if k]
+    return max(default, max(ks) - dt.timedelta(days=1)) if ks else default
+
+
 def main() -> int:
     from engine.teams import UnknownTeam, to_canonical
     try:
@@ -71,7 +86,9 @@ def main() -> int:
         return 0
     smap = op.load_spread_markets(SMAP)
     now = dt.datetime.now(dt.timezone.utc)
-    fixtures, t = {}, SEASON_START
+    existing = load_existing()
+    have = {r["fixture_id"] for r in existing}
+    fixtures, t = {}, window_start(existing)
     while t < now:
         hi = min(t + dt.timedelta(days=7), now)
         s, fx = op.call("fixtures", tournamentId=op.NFL_TOURNAMENT,
@@ -79,9 +96,9 @@ def main() -> int:
         for f in op.items_of(fx):
             fixtures[f.get("fixtureId")] = f
         t = hi
-    done = [f for f in fixtures.values()
-            if (op.parse_ts(f.get("startTime")) or now) < now - dt.timedelta(hours=4)]
-    log.append(f"fixtures found: {len(fixtures)}; finished: {len(done)}")
+    done = [f for f in fixtures.values() if str(f.get("fixtureId")) not in have
+            and (op.parse_ts(f.get("startTime")) or now) < now - dt.timedelta(hours=4)]
+    log.append(f"stored before: {len(existing)}; fixtures found: {len(fixtures)}; new finished: {len(done)}")
     rows, nohist, nonames = [], 0, 0
     for f in sorted(done, key=lambda f: f.get("startTime") or ""):
         try:
@@ -94,7 +111,8 @@ def main() -> int:
             nohist += 1
             continue
         rows.append(game_row(f, home, away, hist, smap))
-    log.append(f"games with a history response: {len(rows)}; no response: {nohist}; unmapped team names: {nonames}")
+    log.append(f"new games with a history response: {len(rows)}; no response: {nohist}; unmapped team names: {nonames}")
+    rows = sorted(existing + rows, key=lambda r: r["kickoff_utc"])
     after = op.request_count()
     log.append(f"requests after: {after[0]} of {after[1]}")
     _write(log, rows)
@@ -108,7 +126,7 @@ def _write(log: list[str], rows: list[dict]) -> None:
             w = csv.DictWriter(fh, fieldnames=FIELDS)
             w.writeheader()
             w.writerows(rows)
-        spans = [r["span_h"] for r in rows if r["span_h"] != ""]
+        spans = [float(r["span_h"]) for r in rows if r["span_h"] not in ("", None)]
         has = lambda k: sum(1 for r in rows if r[f"{k}_spread"] != "")
         log += ["", f"games {len(rows)}; with a first snapshot {len(spans)}; "
                 + "; ".join(f"{k} line {has(k)}" for k in OFFSETS),
