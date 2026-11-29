@@ -1,25 +1,25 @@
 # Live record vs the league line
 
-Updated 2026-11-27T19:41:17+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
+Updated 2026-11-29T13:30:41+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
 
-**65-54** (119 graded), win rate 0.546 ± 0.046 (SE). Pending: 1. Ungradable (no league line recorded): 0. Late picks included: 0.
+**65-55** (120 graded), win rate 0.542 ± 0.045 (SE). Pending: 0. Ungradable (no league line recorded): 0. Late picks included: 0.
 
 No skill claim is made: fewer than 256 graded games (pre-registered).
 
-Of these, 9 were picked with no market line (blind fallback to the away team, flag NO_MARKET): 6-3. The 110 picks made with a market line: 59-51.
+Of these, 9 were picked with no market line (blind fallback to the away team, flag NO_MARKET): 6-3. The 111 picks made with a market line: 59-52.
 
-Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.74 ± 0.10 (SE) over 119 graded games (75 positive, 37 zero); against the lock-time market the pick used, mean +0.83 over 110 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
+Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.75 ± 0.10 (SE) over 120 graded games (76 positive, 37 zero); against the lock-time market the pick used, mean +0.84 over 111 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
 
-By pick class (one per pick): live Pinnacle 44-39; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
-Coverage: 135 scheduled games past lock, 119 picks recorded, 16 missed. Classes: live Pinnacle 83, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
+By pick class (one per pick): live Pinnacle 44-40; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
+Coverage: 136 scheduled games past lock, 120 picks recorded, 16 missed. Classes: live Pinnacle 84, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
 
-Shadow key-number estimator (recorded, not used to pick): 57-53; it disagreed with the live pick 22 times and won 10 of those.
+Shadow key-number estimator (recorded, not used to pick): 57-54; it disagreed with the live pick 22 times and won 10 of those.
 
-Score-projection models (tracked comparisons, not used to pick): proj-players-v3 56-49 (4 excluded: injury statuses not yet published); proj-poisson-v1 59-50.
+Score-projection models (tracked comparisons, not used to pick): proj-players-v3 56-50 (4 excluded: injury statuses not yet published); proj-poisson-v1 59-51.
 
-Hybrid (tracked, docs/hybrid_tracking.md): 61-58; it picked differently from the live pick 22 times: hybrid right 9, live right 13.
+Hybrid (tracked, docs/hybrid_tracking.md): 61-59; it picked differently from the live pick 22 times: hybrid right 9, live right 13.
 
-Grading integrity: each game is graded once. 118 graded on the pool line stored in its prediction at pick time; 1 had no pool line at pick time and use the line recorded afterwards.
+Grading integrity: each game is graded once. 119 graded on the pool line stored in its prediction at pick time; 1 had no pool line at pick time and use the line recorded afterwards.
 
 | Season | Week | Game | Pick | League line (home) | Score (away-home) | Result | Shadow pick |
 |---|---|---|---|---|---|---|---|
@@ -142,3 +142,4 @@ Grading integrity: each game is graded once. 118 graded on the pool line stored 
 | 2026 | 11 | 2026_11_CIN_WAS | WAS | +7.5 | 20-22 | W | WAS W |
 | 2026 | 12 | 2026_12_PHI_DAL | DAL | -8.5 | 39-38 | L | DAL L |
 | 2026 | 12 | 2026_12_KC_BUF | BUF | -2.5 | 10-13 | W | BUF W |
+| 2026 | 12 | 2026_12_DEN_PIT | DEN | +2.5 | 5-27 | L | DEN L |
