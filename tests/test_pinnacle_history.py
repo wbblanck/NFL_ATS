@@ -38,3 +38,10 @@ def test_game_row_no_history():
     f = {"fixtureId": "f2", "startTime": KO.strftime("%Y-%m-%dT%H:%M:%SZ")}
     r = oph.game_row(f, "SF", "SEA", {}, {})
     assert r["lock_spread"] == "" and r["first_seen_utc"] == "" and r["span_h"] == ""
+
+
+def test_window_start_and_existing(tmp_path):
+    assert oph.window_start([]) == oph.SEASON_START
+    rows = [{"kickoff_utc": "2026-11-25T01:00:00+00:00"}, {"kickoff_utc": "2026-11-22T18:00:00+00:00"}]
+    assert oph.window_start(rows) == dt.datetime(2026, 11, 24, 1, 0, tzinfo=dt.timezone.utc)
+    assert oph.load_existing(tmp_path / "none.csv") == []
