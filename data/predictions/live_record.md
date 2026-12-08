@@ -1,25 +1,25 @@
 # Live record vs the league line
 
-Updated 2026-12-07T01:01:17+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
+Updated 2026-12-08T00:56:17+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
 
-**79-64** (143 graded), win rate 0.552 ± 0.042 (SE). Pending: 1. Ungradable (no league line recorded): 0. Late picks included: 0.
+**79-65** (144 graded), win rate 0.549 ± 0.041 (SE). Pending: 1. Ungradable (no league line recorded): 0. Late picks included: 0.
 
 No skill claim is made: fewer than 256 graded games (pre-registered).
 
-Of these, 9 were picked with no market line (blind fallback to the away team, flag NO_MARKET): 6-3. The 134 picks made with a market line: 73-61.
+Of these, 9 were picked with no market line (blind fallback to the away team, flag NO_MARKET): 6-3. The 135 picks made with a market line: 73-62.
 
-Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.89 ± 0.10 (SE) over 143 graded games (95 positive, 41 zero); against the lock-time market the pick used, mean +0.98 over 134 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
+Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.89 ± 0.10 (SE) over 144 graded games (95 positive, 42 zero); against the lock-time market the pick used, mean +0.97 over 135 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
 
-By pick class (one per pick): live Pinnacle 58-49; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
-Coverage: 159 scheduled games past lock, 143 picks recorded, 16 missed. Classes: live Pinnacle 107, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
+By pick class (one per pick): live Pinnacle 58-50; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
+Coverage: 160 scheduled games past lock, 144 picks recorded, 16 missed. Classes: live Pinnacle 108, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
 
-Shadow key-number estimator (recorded, not used to pick): 70-64; it disagreed with the live pick 23 times and won 10 of those.
+Shadow key-number estimator (recorded, not used to pick): 70-65; it disagreed with the live pick 23 times and won 10 of those.
 
-Score-projection models (tracked comparisons, not used to pick): proj-players-v3 65-63 (4 excluded: injury statuses not yet published); proj-poisson-v1 70-62.
+Score-projection models (tracked comparisons, not used to pick): proj-players-v3 66-63 (4 excluded: injury statuses not yet published); proj-poisson-v1 71-62.
 
-Hybrid (tracked, docs/hybrid_tracking.md): 73-70; it picked differently from the live pick 24 times: hybrid right 9, live right 15.
+Hybrid (tracked, docs/hybrid_tracking.md): 74-70; it picked differently from the live pick 25 times: hybrid right 10, live right 15.
 
-Grading integrity: each game is graded once. 142 graded on the pool line stored in its prediction at pick time; 1 had no pool line at pick time and use the line recorded afterwards.
+Grading integrity: each game is graded once. 143 graded on the pool line stored in its prediction at pick time; 1 had no pool line at pick time and use the line recorded afterwards.
 
 | Season | Week | Game | Pick | League line (home) | Score (away-home) | Result | Shadow pick |
 |---|---|---|---|---|---|---|---|
@@ -166,3 +166,4 @@ Grading integrity: each game is graded once. 142 graded on the pool line stored 
 | 2026 | 13 | 2026_13_MIA_DEN | DEN | -14.5 | 10-41 | W | DEN W |
 | 2026 | 13 | 2026_13_CAR_MIN | MIN | -6.5 | 17-30 | W | CAR L |
 | 2026 | 13 | 2026_13_BUF_NE | NE | +9.5 | 24-26 | W | NE W |
+| 2026 | 13 | 2026_13_HOU_PIT | HOU | +2.5 | 10-13 | L | HOU L |
