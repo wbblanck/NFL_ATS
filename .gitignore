@@ -13,3 +13,6 @@ data/cache/
 # AusSportsBetting data is personal-use only: never commit it
 **/aussportsbetting_*
 data/gamesim/g3_2022_2025.parquet
+
+# Market Hawk port: nflverse panels, forecast archives (rebuilt from public sources; never committed)
+data/raw/hawk/
