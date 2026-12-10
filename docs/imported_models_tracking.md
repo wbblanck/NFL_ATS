@@ -64,18 +64,18 @@ weeks 1-13 record cannot be a test, and adding five correlated models to the fam
 registered first. If Will wants any of them to count, that needs a short amendment, forward live rows only, and a decision on
 the family size (Holm over 9, or a separate family). Until then this is descriptive.
 
-## Getting new weeks in (open question for Will)
+## Getting rows in
 
-Market Hawk side: `scripts/export_nfl_ats_comparisons.py` (in `wbblanck/market-hawk`) writes the file in this format.
-`--kind backfill` converts the existing walk-forward parquets; `--kind live` refuses any game already within 15 minutes of kickoff.
-NFL_ATS side: `python -m engine import-hawk --file <csv>` (or `--url <raw file>`) validates and appends rows not already present,
-then `python -m engine grade` and the dashboard pick them up.
+The five models now run inside this repo (`src/engine/hawk/`, `docs/hawk_port.md`), so nothing depends on Market Hawk's environment.
+`python -m engine.hawk.backfill` writes the 2026 backfill rows in this file's format into a scratch folder, and
+`python -m engine import-hawk --file <csv>` validates them and appends the rows not already present; `python -m engine grade`
+and the dashboard then pick them up. The backfill rows have not been committed: that is a decision for Will, since the five
+were the best of 17 on these games.
 
-Not built: the weekly job that produces live predictions before each lock. Market Hawk's weekly refit needs the archived weather
-forecasts and nflverse panels that live in its own environment, so it should run there (recommended: a Market Hawk Actions run on
-Tuesday and again before the Thursday game, committing the CSV to its `market-data` branch, whose push time is the timestamp
-proof). NFL_ATS then imports from the raw file. Until that exists there are no live rows, and the live record for these models
-reads 0-0.
+Market Hawk's own export script (`scripts/export_nfl_ats_comparisons.py`, market-hawk PR 30) writes the same format and was the
+first route; it is no longer needed, except as a cross-check against Market Hawk's parquet files.
 
-Update 2026-12-10: the five models now also run inside this repo (`src/engine/hawk/`, `docs/hawk_port.md`). A backfill of 2026 weeks 1-13
-reproduces Market Hawk's margins exactly and the same five records. The weekly live job is still not built (proposal in the thread, not in code).
+**Not built: the weekly job that writes live rows before each lock.** Until it exists the live record for these models reads 0-0.
+Open points for it: a live run would use the current forecast, not the archived day-ahead forecast the models were scored on (not
+tested), and Open-Meteo rate-limits the shared cloud address, so the job should be tried in GitHub Actions first.
+Parity of the port with Market Hawk (193 games, all five records equal) is in `docs/hawk_port.md`.
