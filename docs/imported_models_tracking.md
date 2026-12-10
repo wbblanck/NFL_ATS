@@ -76,3 +76,6 @@ forecasts and nflverse panels that live in its own environment, so it should run
 Tuesday and again before the Thursday game, committing the CSV to its `market-data` branch, whose push time is the timestamp
 proof). NFL_ATS then imports from the raw file. Until that exists there are no live rows, and the live record for these models
 reads 0-0.
+
+Update 2026-12-10: the five models now also run inside this repo (`src/engine/hawk/`, `docs/hawk_port.md`). A backfill of 2026 weeks 1-13
+reproduces Market Hawk's margins exactly and the same five records. The weekly live job is still not built (proposal in the thread, not in code).
