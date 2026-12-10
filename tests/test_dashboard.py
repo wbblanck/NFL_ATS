@@ -86,3 +86,15 @@ def test_current_week_is_earliest_unfinished_else_last():
     s = pl.DataFrame({"season": [2026] * 4, "week": [3, 4, 4, 5], "result": [3, -7, None, None]})
     assert current_week(s, 2026) == 4
     assert current_week(s.with_columns(pl.lit(1).alias("result")), 2026) == 5
+
+
+def test_market_hawk_models_are_tracked_rows_on_the_officials_games():
+    now = dt.datetime(2026, 9, 27, 12, 0, tzinfo=UTC)
+    x = {"label": "Ridge v3", "all": {"W": 108, "L": 85}, "live": {"W": 0, "L": 0}, "backfill": {"W": 108, "L": 85},
+         "official": {"W": 60, "L": 50}}
+    empty = dict(x, label="Ridge v2", official={"W": 0, "L": 0})
+    live = {"W": 64, "L": 53, "N": 117, "claim_at": 256, "imported_models": {"ridge_v3": x, "ridge_v2": empty}}
+    d = _payload(D.render([_row("g1", _k(27, 13), "final", home_score=24, away_score=16)], 2026, 3, live, now))
+    hawk = [m for m in d["models"] if m.get("group") == "hawk"]
+    assert [(m["label"], m["W"], m["L"], m["tracked"]) for m in hawk] == [("Ridge v3 (Market Hawk, tracked)", 60, 50, True)]
+    assert "all 193 pool-line games 108-85" in hawk[0]["note"] and "live 0-0" in hawk[0]["note"]

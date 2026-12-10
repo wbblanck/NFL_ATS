@@ -53,6 +53,9 @@ def main(argv=None) -> int:
     sub.add_parser("features")
     sub.add_parser("backtest")
     sub.add_parser("grade")
+    ih = sub.add_parser("import-hawk", help="append a Market Hawk comparison-model export to data/predictions/imported_models.csv")
+    ih.add_argument("--file", default=None, help="path to the export CSV")
+    ih.add_argument("--url", default=None, help="URL of the export CSV (raw file on Market Hawk's market-data branch)")
     sub.add_parser("holdout2025")
     pv = sub.add_parser("preview")
     pv.add_argument("--season", type=int, required=True)
@@ -275,6 +278,25 @@ def main(argv=None) -> int:
         from engine.picks import live
         print(live.grade(sched))
         return 0
+    if a.cmd == "import-hawk":
+        import csv
+        import io
+        from engine.picks import imported_models
+        if bool(a.file) == bool(a.url):
+            print("give exactly one of --file or --url", file=sys.stderr)
+            return 2
+        if a.file:
+            text = open(a.file, newline="").read()
+        else:
+            import requests
+            resp = requests.get(a.url, timeout=30)
+            resp.raise_for_status()
+            text = resp.text
+        res = imported_models.ingest(list(csv.DictReader(io.StringIO(text))), set(sched["game_id"].to_list()))
+        print(f"{res['appended']} rows appended, {res['already_present']} already present")
+        for p_ in res["problems"]:
+            print("PROBLEM:", p_)
+        return 1 if res["problems"] else 0
     if a.cmd == "preview":
         from engine.picks import preview
         rows = preview.build(sched, a.season, a.week)

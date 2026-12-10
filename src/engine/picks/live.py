@@ -209,6 +209,19 @@ def compute(sched: pl.DataFrame) -> tuple[dict, list[dict]]:
         r["hybrid"] = f"{team} {'W' if won else 'L'}"
         r["hybrid_source"] = src
     summary["hybrid"] = {"W": hw, "L": hl, "differ": h_only + l_only, "hybrid_only": h_only, "live_only": l_only}
+    # Market Hawk models (tracked, docs/imported_models_tracking.md): graded against the same pool lines, never used to pick.
+    from engine.picks import imported_models as im
+    try:                                  # comparison-only: a problem here must never block grading or the lock run
+        kept, im_issues = im.load()
+        locks = ({r["game_id"]: r["lock_utc"] for r in sched.select("game_id", "lock_utc").to_dicts() if r["lock_utc"] is not None}
+                 if "lock_utc" in sched.columns else {})
+        graded_official = {r["game_id"]: by_pred[r["game_id"]] for r in rows}
+        summary["imported_models"] = im.grade(kept, graded_official, lines, scores, locks,
+                                              lambda pred: resolve_line(pred, lines)[:2])
+        summary["imported_models_issues"] = im.issue_lines(im_issues)
+    except Exception as e:                # noqa: BLE001
+        print("imported_models unavailable:", repr(e), file=sys.stderr)
+        summary["imported_models"], summary["imported_models_issues"] = {}, [f"imported_models failed: {e!r}"]
     return summary, rows
 
 
@@ -270,6 +283,28 @@ def _class_split(s) -> str:
     return out
 
 
+def _imported_note(s) -> str:
+    """Market Hawk comparison models (docs/imported_models_tracking.md), each record stated in full."""
+    im = s.get("imported_models") or {}
+    shown = {m: x for m, x in im.items() if x["all"]["W"] + x["all"]["L"] or x["late"]}
+    out = []
+    if shown:
+        out.append("\nMarket Hawk models (tracked comparisons, never used to pick; pick = home if predicted home margin > -pool "
+                   "spread, graded on the pool line frozen in the Official prediction, else the recorded pool line). "
+                   "Backfill = rerun after the games were played, not a live record. The five were the top five of 17 on "
+                   "2026 weeks 1-13, so their backfill record is selection-biased; only live rows (written before lock) are a fair test.")
+        for m, x in shown.items():
+            f = lambda d: f"{d['W']}-{d['L']}"
+            o = x["official"]
+            out.append(f"- {x['label']} ({m}): all pool-line games {f(x['all'])} on {x['all']['W'] + x['all']['L']} "
+                       f"(live {f(x['live'])}, backfill {f(x['backfill'])}); on the {o['W'] + o['L']} games the Official pick was "
+                       f"graded on {f(o)}, took the other side {o['differ']} times (model right {o['model_only']}, Official right "
+                       f"{o['official_only']})" + (f"; {x['late']} rows labelled live but written after lock, not graded" if x["late"] else "") + ".")
+    if s.get("imported_models_issues"):
+        out.append("**MARKET HAWK FILE PROBLEMS** (rows skipped or ignored): " + " | ".join(s["imported_models_issues"]))
+    return "\n".join(out)
+
+
 def _write(rows, s):
     L = ["# Live record vs the league line\n",
          f"Updated {dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')} by `python -m engine grade`. "
@@ -292,6 +327,7 @@ def _write(rows, s):
          (f"\nHybrid (tracked, docs/hybrid_tracking.md): {s['hybrid']['W']}-{s['hybrid']['L']}; it picked "
           f"differently from the live pick {s['hybrid']['differ']} times: hybrid right {s['hybrid']['hybrid_only']}, "
           f"live right {s['hybrid']['live_only']}.") if s.get("hybrid") else "",
+         _imported_note(s),
          _integrity_note(s),
          "\n| Season | Week | Game | Pick | League line (home) | Score (away-home) | Result | Shadow pick |", "|---|---|---|---|---|---|---|---|"]
     L += [f"| {r['season']} | {r['week']} | {r['game_id']} | {r['pick']} | {r['league_line']:+.1f} | {r['score']} | "

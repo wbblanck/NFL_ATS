@@ -1204,9 +1204,13 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
   // Hybrid and Key-number are tracked variants of the same move rule, not contenders: listed below a divider (2026-11 audit).
   const isTrk = m => m.tracked || /\(tracked\)/.test(m.label);
   const all = D.models.map(m => ({ ...m, pct: m.W / (m.W + m.L), net: m.W - m.L }));
-  const ms = [...all.filter(m => !isTrk(m)), ...all.filter(isTrk)], firstTrk = ms.findIndex(isTrk);
+  // Market Hawk models (docs/imported_models_tracking.md) are other people's models, not variants: their own divider below.
+  const isHawk = m => m.group === "hawk";
+  const ms = [...all.filter(m => !isTrk(m)), ...all.filter(m => isTrk(m) && !isHawk(m)), ...all.filter(isHawk)],
+    firstTrk = ms.findIndex(isTrk), firstHawk = ms.findIndex(isHawk);
   $("#standings").innerHTML = `<div class="tr th" role="row"><div role="columnheader">Model</div><div role="columnheader">W–L</div><div role="columnheader">Win %</div><div role="columnheader">Net</div></div>` +
-    ms.map((m, i) => (i === firstTrk ? `<div class="tr sep" role="row"><div role="cell">Tracked variants of the same move rule, not contenders</div></div>` : "") +
+    ms.map((m, i) => (i === firstTrk && i !== firstHawk ? `<div class="tr sep" role="row"><div role="cell">Tracked variants of the same move rule, not contenders</div></div>` : "") +
+      (i === firstHawk ? `<div class="tr sep" role="row"><div role="cell">Market Hawk models, tracked for comparison, not contenders</div></div>` : "") +
       `<div class="tr${i === 0 ? " me" : ""}${isTrk(m) ? " trk" : ""}" role="row"><div class="tn" role="cell">${esc(m.label)}${m.note ? `<small>${esc(m.note)}</small>` : ""}</div>
       <div class="tv" role="cell" data-k="wl${i}"></div><div class="tv" role="cell" data-k="pct${i}"></div><div class="tv net ${m.net > 0 ? "up" : m.net < 0 ? "dn" : ""}" role="cell" data-k="net${i}"></div></div>`).join("");
   const go = [];

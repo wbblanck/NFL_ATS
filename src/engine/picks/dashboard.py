@@ -154,6 +154,13 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
                              f"differs {k['disagreements']}: key-number right {k['keynum_wins_in_disagreements']}, "
                              f"pick right {k['disagreements'] - k['keynum_wins_in_disagreements']}"),
                        "tracked": True})
+    for mid, x in (live.get("imported_models") or {}).items():          # Market Hawk comparisons (docs/imported_models_tracking.md)
+        o, a = x["official"], x["all"]
+        if o["W"] + o["L"]:
+            models.append({"label": f"{x['label']} (Market Hawk, tracked)", "W": o["W"], "L": o["L"], "tracked": True, "group": "hawk",
+                           "note": f"same {o['W'] + o['L']} games as the Official pick; all {a['W'] + a['L']} pool-line games "
+                                   f"{a['W']}-{a['L']} (live {x['live']['W']}-{x['live']['L']}, rest rerun after the games, "
+                                   f"best 5 of 17 picked on weeks 1-13)"})
     nxt = min(upcoming) if upcoming else None
     if curve and live.get("coverage"):            # coverage and pick classes next to the live verdict (audit A)
         from engine.picks.coverage import summary_line

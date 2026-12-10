@@ -21,6 +21,7 @@ Against-the-spread pick engine for the CBS "Bonsai Pool 2026". The goal is to wi
 - **Market input:** the Pinnacle line from the pick-time capture. One retry 60 s later if Pinnacle is missing; then Pinnacle from OddsPapi (`MARKET_ODDSPAPI`), then from OddsLink (`MARKET_ODDSLINK`) (owner decisions 2026-10-18/19, no end date: `final.ODDSPAPI_FALLBACK_UNTIL`); then the median of all books, flagged `MARKET_MEDIAN_FALLBACK`. `FEW_BOOKS` marks any pick with fewer than 5 books, Pinnacle or median.
 - **Record:** `data/predictions/live_record.md`, graded against the pool line. No skill claim before 256 graded games (pre-registered).
 - Projection models (team-only v1, player v3, hybrid, key-number) are tracked for comparison only. Only the official pick counts.
+- Five Market Hawk models (ridge_v3, ridge_v2, xgb_v3_huber, blend_rx3, c5) are tracked the same way from `data/predictions/imported_models.csv` (2026-12-10, owner request): comparison only, outside the Holm family, backfill rows never counted as live. `docs/imported_models_tracking.md`.
 
 ## Weekly operations
 
