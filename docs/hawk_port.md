@@ -78,3 +78,17 @@ move the XGBoost numbers; that has not been tested.
   row sees only what the file shows at run time. The backfill may therefore be slightly better informed than a live row.
 * **Stadium handling.** Ported from Market Hawk `main`. Its open PR 33 changes roof handling for a few international games
   and one London game; that is not here, and the reference predictions do not include it either.
+
+## Rebuilding the forecast archive, and a live run (added 2026-12-11)
+
+The 2026 archive can be rebuilt from Open-Meteo's previous-runs endpoint, one request per batch of stadiums: model `jma_gsm`,
+hourly `temperature_2m_previous_day1`, `wind_speed_10m_previous_day1`, `precipitation_previous_day1`, units mph / F / mm,
+UTC, from 2026-09-01. Saved as `data/raw/hawk/forecasts_2026/<stadium_id>.json.gz` (`{"hourly": {...}}`). Rebuilt this way, the
+backfill reproduces all five Market Hawk records on the 193 games (108-85, 105-88, 102-91 x3) without any Market Hawk file. The
+shared cloud address is often rate-limited by Open-Meteo (HTTP 429), so the requests may need retries.
+
+`python -m engine.hawk.live --season 2026 --week 14 --forecast-dir <archive> --live-forecast <saved json> --out <dir>` runs the
+same walk-forward with the target week still unplayed and writes `kind=live` rows to a scratch folder. For the target week's
+outdoor games it uses a current forecast (Open-Meteo forecast API, one batched request, same window and arithmetic), not the
+archived day-ahead forecast; that difference is untested. A row counts as live only if it is committed before the game's lock,
+and rows are append-only (the earliest wins), so run it close to kickoff, not days ahead.
