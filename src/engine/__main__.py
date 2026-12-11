@@ -332,7 +332,9 @@ def main(argv=None) -> int:
             lv["claim_at"] = live.MIN_GAMES_FOR_CLAIM
             results = {r["game_id"]: r for r in graded}
             from engine.picks import season as _season
-            season_tab = _season.build(graded, a.season)
+            _hk = lv.get("imported_models_games") or {}            # Market Hawk comparisons, by game (never the pick)
+            _wk = dict(zip(sched["game_id"].to_list(), sched["week"].to_list())) if _hk else {}
+            season_tab = _season.build(graded, a.season, _hk, _wk)
         except Exception:
             lv, results, season_tab, graded = {"N": 0, "W": 0, "L": 0}, {}, [], []
         try:
@@ -384,7 +386,7 @@ def main(argv=None) -> int:
             flips_data = {}
         try:
             from engine.picks import curve as _curve
-            curve_data = _curve.build(sched, a.season, graded)
+            curve_data = _curve.build(sched, a.season, graded, lv.get("imported_models_games") or None)
         except Exception as e:
             print("season curve unavailable:", repr(e), file=sys.stderr)
             curve_data = {}

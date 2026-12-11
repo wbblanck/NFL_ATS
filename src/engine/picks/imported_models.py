@@ -155,6 +155,33 @@ def grade(kept: dict, official: dict[str, dict], lines, scores: dict[str, dict],
     return out
 
 
+def per_game(kept: dict, official: dict[str, dict], lines, scores: dict[str, dict], locks: dict[str, dt.datetime],
+             line_for_official) -> dict[str, dict[str, list]]:
+    """{game_id: {model_id: [basis, 'W'|'L']}} for every graded prediction `grade` counts (same line, same basis rule),
+    so the season chart and the week table tie out to the record. Late rows and games with no pool line are left out."""
+    out: dict[str, dict[str, list]] = {}
+    for (gid, mid), row in sorted(kept.items()):
+        g = scores.get(gid)
+        if g is None:
+            continue
+        basis = _basis(row, locks.get(gid))
+        if basis == "late":
+            continue
+        o = official.get(gid)
+        line = line_for_official(o)[0] if o is not None else None
+        if line is None:
+            cur = lines.valid.get(gid)
+            line = float(cur["spread"]) if cur is not None else None
+        if line is None:
+            continue
+        res = grade_league(g["home_score"], g["away_score"], line)
+        if res is Result.PUSH:                      # pool lines are half points, so this does not happen
+            continue
+        won = (side(row["margin"], line) == "home") == (res is Result.HOME_COVER)
+        out.setdefault(gid, {})[mid] = [basis, "W" if won else "L"]
+    return out
+
+
 def ingest(incoming: list[dict], known_games: set[str] | None = None) -> dict:
     """Append new rows from a Market Hawk export to the file. Append-only: a (game_id, model_id) already in the file is never
     changed or replaced, whatever the incoming row says. Invalid rows and rows for games not in the schedule (when

@@ -202,7 +202,7 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
         from engine.picks.coverage import summary_line
         curve = {**curve, "verdict": (curve.get("verdict", "") + " " + summary_line(live["coverage"])).strip()}
     from engine.picks.season import MODELS as _SM
-    data = json.dumps({"flips": flips or {}, "slate": slate or {}, "loss_review": loss_review or {}, "tiebreak": tiebreak or [], "curve": curve or {}, "epa": epa or {}, "credits": credits, "season_tab": season_table or [], "season_models": _SM, "games": games, "slots": slots, "details": details or {}, "season": season, "week": week, "record": rec, "models": models,
+    data = json.dumps({"flips": flips or {}, "slate": slate or {}, "loss_review": loss_review or {}, "tiebreak": tiebreak or [], "curve": curve or {}, "epa": epa or {}, "credits": credits, "season_tab": season_table or [], "season_models": _SM, "hawk_models": [[m, HAWK_SHORT[m]] for m in HAWK_SHORT], "games": games, "slots": slots, "details": details or {}, "season": season, "week": week, "record": rec, "models": models,
                        "graded": live.get("N", 0), "claim_at": live.get("claim_at", 256),
                        "next_lock": None if nxt is None else {"at": _clock(nxt[0]), "game": nxt[1]},
                        "due": [{"iso": a.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "at": _clock(a), "game": g}

@@ -51,16 +51,26 @@ def fill(season: int) -> dict:
 MODELS = ("official", "hybrid", "v1", "v3", "keynum")
 
 
-def build(sched: pl.DataFrame, season: int, live_rows: list[dict]) -> dict:
-    """{'games': [{i, id, label, kind, d: {series: +1/-1}}], 'cum': {series: [..]}, 'band': [..], 'verdict': str}"""
+def hawk_series() -> list[tuple[str, str]]:
+    """The five tracked Market Hawk models as chart series ('hk_<model_id>'), appended after the house series."""
+    from engine.picks.imported_models import MODELS as HAWK
+    return [(f"hk_{m}", f"{lab} (Market Hawk)") for m, lab in HAWK.items()]
+
+
+def build(sched: pl.DataFrame, season: int, live_rows: list[dict], hawk: dict | None = None) -> dict:
+    """{'games': [{i, id, label, kind, d: {series: +1/-1}}], 'cum': {series: [..]}, 'band': [..], 'verdict': str}
+    hawk: {game_id: {model_id: [basis, 'W'|'L']}} from imported_models.per_game (comparison only). When given, the five
+    Market Hawk models are extra series 'hk_<model_id>' on every game they have a graded prediction for; a game's 'hb' is
+    'live' if any of them was written before lock, else 'backfill' (a rerun after the games). They never touch the verdict."""
     lines = {r["game_id"]: r for r in league_lines.load()}
     preds = {p["game_id"]: p for p in store.read_rows(final.predictions_path()) if not p.get("supersedes")}
     graded = {r["game_id"]: r for r in live_rows}
     bt = _backtest(season)
     fl = fill(season)
     done = sched.filter(pl.col("season") == season, pl.col("result").is_not_null()).sort("kickoff_utc", "game_id")
-    games, cum = [], {k: [] for k, _ in SERIES}
-    tot = {k: 0 for k, _ in SERIES}
+    hk = hawk_series() if hawk else []
+    games, cum = [], {k: [] for k, _ in SERIES + hk}
+    tot = {k: 0 for k, _ in SERIES + hk}
     for g in done.iter_rows(named=True):
         gid = g["game_id"]
         ln = lines.get(gid)
@@ -93,8 +103,17 @@ def build(sched: pl.DataFrame, season: int, live_rows: list[dict]) -> dict:
                 tot[k] += 1 if w else -1
                 d[k] = 1 if w else -1
             cum[k].append(tot[k])
+        hb = None
+        for k, _ in hk:
+            r = (hawk or {}).get(gid, {}).get(k[3:])
+            if r:
+                hb = "live" if "live" in (hb, r[0]) else "backfill"
+                tot[k] += 1 if r[1] == "W" else -1
+                d[k] = 1 if r[1] == "W" else -1
+            cum[k].append(tot[k])
         games.append({"id": gid, "label": f"{g['away_team']} @ {g['home_team']}", "week": int(g["week"]),
-                      "kind": "live" if live else "backtest", "d": d, **({"bt": filled} if filled else {})})
+                      "kind": "live" if live else "backtest", "d": d, **({"bt": filled} if filled else {}),
+                      **({"hb": hb} if hb else {})})
     n = len(games)
     band = [round(1.96 * math.sqrt(i + 1), 2) for i in range(n)]
     out = {"games": games, "cum": cum, "band": band}
