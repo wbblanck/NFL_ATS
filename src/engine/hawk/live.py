@@ -60,6 +60,15 @@ def live_forecast_frame(wk: pd.DataFrame, saved: dict) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["game_id", "outdoor", "fc_wind_mph", "fc_temp_f", "fc_precip_mm"])
 
 
+def unplayed(target: pd.DataFrame) -> pd.DataFrame:
+    """The target week's games that have no score yet. A week already partly played (a Thursday game) is fine: only the
+    unplayed games get live rows. A fully played week is a backfill, not a live run."""
+    left = target[target.home_score.isna()]
+    if left.empty:
+        raise SystemExit("every game of that week is already finished; run the backfill, not a live run")
+    return left
+
+
 def run_live(season: int, week: int, forecast_dir: str | Path, live_forecast: str | Path, out_dir: str | Path,
              verbose: bool = True) -> tuple[Path, pd.DataFrame]:
     if season in G.HOLDOUT_SEASONS:
@@ -68,20 +77,19 @@ def run_live(season: int, week: int, forecast_dir: str | Path, live_forecast: st
     games = games[(games.season < season) | ((games.season == season) & (games.week <= week))].reset_index(drop=True)
     cur = games[games.season == season]
     played, target = cur[cur.home_score.notna()], cur[cur.week == week]
-    if target.home_score.notna().any():
-        raise SystemExit(f"week {week} already has finished games; run the backfill, not a live run")
+    todo = unplayed(target)
     raw = G.read_raw()[["game_id", "stadium_id"]]
     saved = json.loads(Path(live_forecast).read_text())
     fc = pd.concat([archived_forecasts(played, forecast_dir),
-                    live_forecast_frame(target[["game_id", "roof", "kickoff_utc"]].merge(raw, on="game_id", how="left"),
+                    live_forecast_frame(todo[["game_id", "roof", "kickoff_utc"]].merge(raw, on="game_id", how="left"),
                                         {"stadiums": saved["stadiums"], "data": saved["data"]})], ignore_index=True)
     if verbose:
-        print(f"{len(played)} finished and {len(target)} target games; forecasts for {len(fc)} outdoor games "
-              f"({int(fc.game_id.isin(target.game_id).sum())} of them live)", flush=True)
+        print(f"{len(played)} finished and {len(todo)} unplayed target games; forecasts for {len(fc)} outdoor games "
+              f"({int(fc.game_id.isin(todo.game_id).sum())} of them live)", flush=True)
     models = [build_component(m, fc) for m in COMPONENTS]
     preds = run_walkforward(games, models, [season], verbose=verbose)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    pub = publish(preds[preds.game_id.isin(target.game_id)])
+    pub = publish(preds[preds.game_id.isin(todo.game_id)])
     rows = to_rows(pub, "live", now)
     rows["source"] = SOURCE
     out = Path(out_dir)

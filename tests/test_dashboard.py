@@ -98,3 +98,31 @@ def test_market_hawk_models_are_tracked_rows_on_the_officials_games():
     hawk = [m for m in d["models"] if m.get("group") == "hawk"]
     assert [(m["label"], m["W"], m["L"], m["tracked"]) for m in hawk] == [("Ridge v3 (Market Hawk, tracked)", 60, 50, True)]
     assert "all 193 pool-line games 108-85" in hawk[0]["note"] and "live 0-0" in hawk[0]["note"]
+
+
+def test_market_hawk_picks_are_per_game_chips_with_basis_and_result(monkeypatch):
+    from engine.picks import imported_models as im
+    ko = _k(27, 13)
+    lock = ko - dt.timedelta(minutes=15)
+
+    def r(model, margin, kind, at):
+        return {"game_id": "g1", "model_id": model, "kind": kind, "margin": margin, "at": at}
+    kept = {("g1", "ridge_v3"): r("ridge_v3", -6.0, "live", lock - dt.timedelta(hours=3)),       # line -3.5: -6 > 3.5? no -> away
+            ("g1", "ridge_v2"): r("ridge_v2", 5.0, "live", lock - dt.timedelta(hours=3)),         # 5 > 3.5 -> home
+            ("g1", "c5"): r("c5", 5.0, "backfill", lock + dt.timedelta(days=1)),
+            ("g1", "blend_rx3"): r("blend_rx3", 5.0, "live", lock + dt.timedelta(minutes=1))}    # after lock -> late
+    monkeypatch.setattr(im, "load", lambda rows=None: (kept, []))
+    got = D._hawk_picks([_row("g1", ko, "final", home_score=24, away_score=16)])["g1"]
+    by = {x[0]: x for x in got}
+    assert by["Ridge v3"] == ["Ridge v3", "AAA", "L", "live"]      # home won by 8 > 3.5, away side loses
+    assert by["Ridge v2"] == ["Ridge v2", "BBB", "W", "live"]
+    assert by["C5"][3] == "backfill" and by["Blend"][3] == "late"
+    assert "XGB Huber" not in by                                    # no row for that model: no chip
+    # not final: no result mark; a push (margin == -line) is not marked
+    assert D._hawk_picks([_row("g1", ko, "provisional")])["g1"][0][2] is None
+    assert D._hawk_picks([_row("g1", ko, "final", home_score=20, away_score=16.5)])["g1"][0][2] is None
+    # the payload carries them per game, and a failure to load never breaks the page
+    d = _payload(D.render([_row("g1", ko, "provisional")], 2026, 3, {"N": 0, "W": 0, "L": 0}, dt.datetime(2026, 9, 27, 12, tzinfo=UTC)))
+    assert len(d["games"][0]["hk"]) == 4
+    monkeypatch.setattr(im, "load", lambda rows=None: (_ for _ in ()).throw(OSError("x")))
+    assert D._hawk_picks([_row("g1", ko, "provisional")]) == {}
