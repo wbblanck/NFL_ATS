@@ -38,3 +38,10 @@ def test_domes_unknown_stadiums_and_short_windows_are_skipped():
     assert live.live_forecast_frame(_wk().assign(stadium_id="XXX00"), s).empty
     short = _saved([40] * 8, [5] * 8, [0] * 8, start="2026-12-11T03:00")      # window runs past the end of the data
     assert live.live_forecast_frame(_wk(), short).empty
+
+
+def test_a_partly_played_week_gives_rows_only_for_the_unplayed_games():
+    wk = pd.DataFrame({"game_id": ["thu", "sun"], "home_score": [24.0, float("nan")]})
+    assert live.unplayed(wk).game_id.tolist() == ["sun"]
+    with pytest.raises(SystemExit, match="already finished"):
+        live.unplayed(wk.iloc[:1])
