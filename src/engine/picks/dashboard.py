@@ -6,6 +6,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import sys
 from zoneinfo import ZoneInfo
 
 from engine.data import store
@@ -61,6 +62,39 @@ def slots_for(kickoffs: dict[str, dt.datetime]) -> tuple[dict[str, int], list[di
     return index, meta
 
 
+HAWK_SHORT = {"ridge_v3": "Ridge v3", "ridge_v2": "Ridge v2", "xgb_v3_huber": "XGB Huber", "blend_rx3": "Blend", "c5": "C5"}
+
+
+def _hawk_picks(rows: list[dict]) -> dict[str, list]:
+    """game_id -> [[short label, picked team, 'W'/'L'/None, basis]] for the five tracked Market Hawk models
+    (docs/imported_models_tracking.md). Comparison only; a problem here must never block the page.
+    basis: live (written before lock), backfill (rerun after the games) or late (labelled live but at/after lock)."""
+    from engine.picks import imported_models as im
+    try:
+        kept, _ = im.load()
+    except Exception as e:                                    # noqa: BLE001
+        print("hawk picks unavailable:", repr(e), file=sys.stderr)
+        return {}
+    out: dict[str, list] = {}
+    for r in rows:
+        if r.get("league_line") in (None, ""):
+            continue
+        line = float(r["league_line"])                        # home team's spread, negative = home favored
+        lock = dt.datetime.fromisoformat(r["kickoff_utc"]) - dt.timedelta(minutes=15)
+        done = r.get("home_score") not in (None, "") and r.get("away_score") not in (None, "")
+        margin = float(r["home_score"]) - float(r["away_score"]) if done else None
+        for mid, short in HAWK_SHORT.items():
+            k = kept.get((r["game_id"], mid))
+            if not k:
+                continue
+            home = im.side(k["margin"], line) == "home"
+            res = None
+            if margin is not None and margin != -line:        # a push is not marked
+                res = "W" if (margin > -line) == home else "L"
+            out.setdefault(r["game_id"], []).append([short, r["home"] if home else r["away"], res, im._basis(k, lock)])
+    return out
+
+
 def _result_char(v) -> str | None:
     """'BUF W' -> 'W'."""
     return v.strip()[-1] if isinstance(v, str) and v.strip()[-1:] in ("W", "L") else None
@@ -86,6 +120,7 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
     kicks = {r["game_id"]: dt.datetime.fromisoformat(r["kickoff_utc"]) for r in rows}
     slot_of, slots = slots_for(kicks)
     games, upcoming = [], []
+    hawk = _hawk_picks(rows)
     for r in rows:
         ko = kicks[r["game_id"]]
         sig_k, sig_l = _signal(r["drift"])
@@ -116,7 +151,8 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
                       "ppick": r.get("proj_pick"), "pver": r.get("proj_version"), "pflags": r.get("proj_flags"),
                       "hs": r.get("home_score"), "as": r.get("away_score"), "res": g.get("result"), "pres": pres,
                       "xp": r.get("proj_why"), "hy": hy, "hysrc": hysrc, "hres": _result_char(g.get("hybrid")),
-                      "kn": r.get("keynum_pick"), "kres": _result_char(g.get("shadow_result"))})
+                      "kn": r.get("keynum_pick"), "kres": _result_char(g.get("shadow_result")),
+                      "hk": hawk.get(r["game_id"], [])})
     # Week 6 games a tracked model has no live pick for have a backtest pick (engine.picks.curve, 'bt'). Owner rule
     # (2026-11-26, audit A): standings show live picks only; the backtest fill is named in the note and never added.
     fill = {}
