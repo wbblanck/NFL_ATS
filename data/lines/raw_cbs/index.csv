@@ -283,3 +283,5 @@ capture_id,url,url_key,parsed_digest,file
 20261211T055039Z,https://www.cbssports.com/nfl/odds/,f3db15dfb0,f168a25440fae9eae552c1fff206b7bcfc95bcf8910d61c1d6eaafddc3431a55,20261211T055039Z_f3db15dfb0.html.gz
 20261211T055039Z,https://www.cbssports.com/nfl/odds/2026/regular/week-14/,3f57b6589e,f168a25440fae9eae552c1fff206b7bcfc95bcf8910d61c1d6eaafddc3431a55,20261211T055039Z_3f57b6589e.html.gz
 20261211T055039Z,https://www.cbssports.com/nfl/odds/2026/regular/week-15/,b138e3a3be,fd0fa23278f0c4bb215ee4cb54864bdf59b3e150bb1056712c195484909168df,20261211T055039Z_b138e3a3be.html.gz
+20261211T232418Z,https://www.cbssports.com/nfl/odds/,f3db15dfb0,a6d3655fc5f560d4fc3fae55962240113dc53318fc0e43d4c384def89a4c3116,20261211T232418Z_f3db15dfb0.html.gz
+20261211T232418Z,https://www.cbssports.com/nfl/odds/2026/regular/week-14/,3f57b6589e,a6d3655fc5f560d4fc3fae55962240113dc53318fc0e43d4c384def89a4c3116,20261211T232418Z_3f57b6589e.html.gz
