@@ -138,3 +138,16 @@ def test_a_broken_file_never_blocks_grading(tmp_root, week3_schedule):
     s = live.compute(played)[0]
     assert (s["W"], s["L"], s["N"]) == (1, 0, 1)             # the Official record is untouched
     live.grade(played)                                        # and the record file is still written
+
+
+def test_per_game_ties_out_with_grade_and_leaves_out_late_and_unlined_rows(tmp_root, week3_schedule):
+    played = _one_pick(tmp_root, week3_schedule)
+    lock = [r for r in played.to_dicts() if r["game_id"] == GID][0]["lock_utc"]
+    _write(tmp_root, [[GID, "ridge_v3", 4.0, (lock - dt.timedelta(hours=1)).isoformat(), "live", "t"],
+                      [GID, "ridge_v2", 4.0, (lock + dt.timedelta(hours=1)).isoformat(), "live", "t"],      # late: not graded
+                      [GID, "c5", 4.0, (lock + dt.timedelta(days=1)).isoformat(), "backfill", "t"]])
+    s, _ = live.compute(played)
+    per = s["imported_models_games"][GID]
+    assert per == {"ridge_v3": ["live", "W"], "c5": ["backfill", "W"]}
+    g = s["imported_models"]
+    assert g["ridge_v3"]["all"] == {"W": 1, "L": 0} and g["c5"]["all"] == {"W": 1, "L": 0} and g["ridge_v2"]["late"] == 1

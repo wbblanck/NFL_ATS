@@ -75,3 +75,25 @@ def test_verdict_counts_live_official_picks_only(monkeypatch):
     assert out["live_official_graded"] == 2
     assert "1-1 on 2 graded" in out["verdict"] and "+0 net wins" in out["verdict"]
     assert all("official" not in g.get("bt", []) for g in out["games"])
+
+
+def test_market_hawk_series_are_extra_lines_that_never_touch_the_house_series_or_verdict(monkeypatch):
+    k = dt.datetime(2026, 9, 27, 17, tzinfo=dt.timezone.utc)
+    sched = pl.DataFrame({"game_id": ["g1", "g2"], "season": [2026, 2026], "week": [4, 5],
+                          "kickoff_utc": [k, k + dt.timedelta(days=7)], "home_team": ["AAA", "CCC"],
+                          "away_team": ["BBB", "DDD"], "home_score": [20, 10], "away_score": [10, 17], "result": [10, -7]})
+    monkeypatch.setattr(curve.league_lines, "load", lambda: [{"game_id": "g1", "spread": "-3.5"}, {"game_id": "g2", "spread": "-1.5"}])
+    monkeypatch.setattr(curve.store, "read_rows", lambda p: [{"game_id": "g1", "pick_team": "AAA"}])
+    monkeypatch.setattr(curve, "_backtest", lambda s: {})
+    graded = [{"game_id": "g1", "hybrid": "AAA W"}]
+    base = curve.build(sched, 2026, graded)
+    hawk = {"g1": {"ridge_v3": ["backfill", "W"], "c5": ["backfill", "L"]}, "g2": {"ridge_v3": ["live", "W"]}}
+    out = curve.build(sched, 2026, graded, hawk)
+    assert out["cum"]["hk_ridge_v3"] == [1, 2] and out["cum"]["hk_c5"] == [-1, -1]      # g2 has no c5 row: flat
+    assert out["cum"]["hk_xgb_v3_huber"] == [0, 0]
+    assert [g.get("hb") for g in out["games"]] == ["backfill", "live"]
+    assert out["games"][1]["d"]["hk_ridge_v3"] == 1 and "hk_c5" not in out["games"][1]["d"]
+    for key in base["cum"]:                                                              # house series and verdict unchanged
+        assert out["cum"][key] == base["cum"][key]
+    assert out.get("verdict") == base.get("verdict") and out["live_official_graded"] == base["live_official_graded"]
+    assert "hk_ridge_v3" not in base["cum"] and all("hb" not in g for g in base["games"])

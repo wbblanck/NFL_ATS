@@ -219,9 +219,12 @@ def compute(sched: pl.DataFrame) -> tuple[dict, list[dict]]:
         summary["imported_models"] = im.grade(kept, graded_official, lines, scores, locks,
                                               lambda pred: resolve_line(pred, lines)[:2])
         summary["imported_models_issues"] = im.issue_lines(im_issues)
+        summary["imported_models_games"] = im.per_game(kept, graded_official, lines, scores, locks,
+                                                       lambda pred: resolve_line(pred, lines)[:2])
     except Exception as e:                # noqa: BLE001
         print("imported_models unavailable:", repr(e), file=sys.stderr)
         summary["imported_models"], summary["imported_models_issues"] = {}, [f"imported_models failed: {e!r}"]
+        summary["imported_models_games"] = {}
     return summary, rows
 
 
