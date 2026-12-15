@@ -1,6 +1,6 @@
 # Live record vs the league line
 
-Updated 2026-12-15T00:56:17+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
+Updated 2026-12-15T01:16:25+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
 
 **88-71** (159 graded), win rate 0.553 ± 0.039 (SE). Pending: 1. Ungradable (no league line recorded): 0. Late picks included: 0.
 
@@ -11,7 +11,7 @@ Of these, 9 were picked with no market line (blind fallback to the away team, fl
 Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.87 ± 0.09 (SE) over 159 graded games (107 positive, 45 zero); against the lock-time market the pick used, mean +0.94 over 150 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
 
 By pick class (one per pick): live Pinnacle 67-56; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
-Coverage: 175 scheduled games past lock, 159 picks recorded, 16 missed. Classes: live Pinnacle 123, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
+Coverage: 176 scheduled games past lock, 160 picks recorded, 16 missed. Classes: live Pinnacle 124, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
 
 Shadow key-number estimator (recorded, not used to pick): 78-72; it disagreed with the live pick 26 times and won 11 of those.
 
