@@ -1,0 +1,63 @@
+name: Market Hawk lock run (tracked comparison models)
+# Live rows for the five tracked Market Hawk models (docs/imported_models_tracking.md), timed by the same lock windows as the
+# pick lock run: dispatched by the same six cron jobs (docs/scheduling.md) with the same window_minutes. It waits until
+# lead_minutes before the earliest lock in the window, fetches a fresh forecast, writes the rows and pushes them BEFORE the lock
+# (the push time is the proof the rows are live). Comparison only: it never reads or writes a pick, and the pick lock run does
+# not wait for it. A forecast that cannot be fetched fails this run; stale data is never reused. Missed locks stay missed.
+on:
+  workflow_dispatch:
+    inputs:
+      window_minutes:
+        description: 'Games whose lock is within this many minutes (same value as the pick lock run)'
+        default: '55'
+      lead_minutes:
+        description: 'Run the models this many minutes before the earliest lock'
+        default: '25'
+      dry_run:
+        description: 'true: run everything but write and push nothing'
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hawk-lock-run-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hawk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Panels cache (small; the first run on a cold cache downloads every season once)
+        uses: actions/cache@v4
+        with:
+          path: data/raw/hawk/panels
+          key: hawk-panels-${{ github.run_id }}
+          restore-keys: hawk-panels-
+      - name: Live rows
+        run: |
+          python -m engine.hawk.lockrun --window-minutes "${{ inputs.window_minutes || '55' }}" \
+            --lead-minutes "${{ inputs.lead_minutes || '25' }}" \
+            ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
+      - name: Commit and push the rows
+        if: ${{ always() && inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "nfl-ats-engine"
+          git config user.email "nfl-ats-engine@users.noreply.github.com"
+          git add data/predictions/imported_models.csv
+          git commit -m "hawk: lock run $(date -u +%Y-%m-%dT%H:%MZ)" || true
+          # Always try the push, so a commit left over from an earlier failed attempt goes out too.
+          for i in 1 2 3 4 5 6; do
+            if git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i*3))
+          done
+          echo "::error::Market Hawk rows were not pushed to ${GITHUB_REF_NAME}"
+          exit 1

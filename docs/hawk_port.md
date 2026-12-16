@@ -92,3 +92,20 @@ same walk-forward with the target week still unplayed and writes `kind=live` row
 outdoor games it uses a current forecast (Open-Meteo forecast API, one batched request, same window and arithmetic), not the
 archived day-ahead forecast; that difference is untested. A row counts as live only if it is committed before the game's lock,
 and rows are append-only (the earliest wins), so run it close to kickoff, not days ahead.
+
+## Lock-aligned run (`hawk-lock-run.yml`)
+
+`python -m engine.hawk.lockrun` writes the live rows on the same lock windows as the pick lock run, so nothing depends on a
+person or a session being awake. `.github/workflows/hawk-lock-run.yml` is dispatched with the same `window_minutes` as a pick
+lock run (the cron jobs in `docs/scheduling.md`; a one-off job for a Saturday or Friday game covers it too, as long as it
+dispatches this workflow as well).
+
+1. Refresh the nflverse games and this season's panels (older panels come from the runner's cache).
+2. Pick the unplayed games whose lock is still ahead, inside the window, with no rows yet.
+3. Wait until `lead_minutes` (25) before the earliest of those locks.
+4. Fetch the day-ahead archive and a current forecast, retrying until 8 minutes before that lock. If it cannot be fetched
+   the run fails and writes nothing: a stale forecast is never reused (a missed lock stays missed).
+5. Run the five models, drop any row not generated before its game's lock, append the rest (append-only), commit and push.
+
+It is comparison only: it never reads or writes a pick and the pick lock run does not wait for it. `dry_run: true` runs
+everything and writes nothing (use it to warm the panels cache and to test).
