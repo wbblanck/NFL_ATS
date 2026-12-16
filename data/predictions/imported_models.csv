@@ -1034,3 +1034,8 @@ game_id,model_id,pred_home_margin,generated_at,kind,source
 2026_14_NYG_SEA,ridge_v2,4.890369084464325,2026-12-13T19:13:12Z,live,engine.hawk live run
 2026_14_NYG_SEA,ridge_v3,5.193866906840848,2026-12-13T19:13:12Z,live,engine.hawk live run
 2026_14_NYG_SEA,xgb_v3_huber,6.247467517852783,2026-12-13T19:13:12Z,live,engine.hawk live run
+2026_14_PIT_JAX,blend_rx3,4.068645271670428,2026-12-16T14:20:53Z,backfill,engine.hawk walk-forward backfill
+2026_14_PIT_JAX,c5,4.435358540719553,2026-12-16T14:20:53Z,backfill,engine.hawk walk-forward backfill
+2026_14_PIT_JAX,ridge_v2,3.4256197060000964,2026-12-16T14:20:53Z,backfill,engine.hawk walk-forward backfill
+2026_14_PIT_JAX,ridge_v3,3.743433541082555,2026-12-16T14:20:53Z,backfill,engine.hawk walk-forward backfill
+2026_14_PIT_JAX,xgb_v3_huber,4.368661403656006,2026-12-16T14:20:53Z,backfill,engine.hawk walk-forward backfill
