@@ -2,7 +2,7 @@
 
 Rules: `docs/cbs_lines_preregistration.md`. Regenerate: `python -m engine cbs-lines`.
 
-Games with a recorded pool line: **208**. A source counts as identified only with ≥ 45 games and a match rate ≥ 90%.
+Games with a recorded pool line: **224**. A source counts as identified only with ≥ 45 games and a match rate ≥ 90%.
 
 ## Q1: which source and time the pool line copies
 
@@ -156,6 +156,10 @@ No market or CBS-page snapshot inside the Tuesday window for this week (captures
 | book:betonline | 2026-12-08T20:13 | 15 | 13 | 5 | 4 | 4 | 87% |
 | book:bovada | 2026-12-08T20:13 | 15 | 13 | 7 | 4 | 2 | 87% |
 
+### 2026-w15: 16 pool lines; Tuesday window 2026-12-15T13:00 to 2026-12-15T22:00 UTC
+
+No market or CBS-page snapshot inside the Tuesday window for this week (captures began after it). Not analysable for Q1/Q2.
+
 ## Data limits
 
 - The market provider's historical endpoint cannot fill in snapshots before the first Tuesday capture. Tested 2026-09-29: it returned only games that had already kicked off, with book updates days older than the requested time and in-game or alternate lines, and no upcoming games. Those rows were removed.
@@ -179,4 +183,4 @@ If the market's whole number is fair, each side covers half of the non-push game
 
 ## Q4: market movement from the pool line to lock
 
-136 games: mean move -0.02, mean absolute move 0.97, moves of 1+ point 50%.
+151 games: mean move -0.05, mean absolute move 0.94, moves of 1+ point 48%.
