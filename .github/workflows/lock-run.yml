@@ -31,6 +31,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
+      - name: Start the Market Hawk lock run (tracked comparison models; never blocks or changes the picks)
+        # Separate workflow, same window, started now so it can wait for its own lead time. If it cannot be started
+        # the picks are unaffected (continue-on-error). Skipped for the single-game manual fallback.
+        if: ${{ inputs.game_id == '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run hawk-lock-run.yml --ref "${GITHUB_REF_NAME}" -f window_minutes="${{ inputs.window_minutes || '25' }}" || echo "::warning::Market Hawk lock run not dispatched"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
