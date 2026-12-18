@@ -38,6 +38,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # this step runs before checkout, so gh has no git repo to read the repository from
         run: gh workflow run hawk-lock-run.yml --ref "${GITHUB_REF_NAME}" -f window_minutes="${{ inputs.window_minutes || '25' }}" || echo "::warning::Market Hawk lock run not dispatched"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
