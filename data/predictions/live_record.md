@@ -1,8 +1,8 @@
 # Live record vs the league line
 
-Updated 2026-12-20T13:30:39+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
+Updated 2026-12-20T17:41:14+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
 
-**89-72** (161 graded), win rate 0.553 ± 0.039 (SE). Pending: 0. Ungradable (no league line recorded): 0. Late picks included: 0.
+**89-72** (161 graded), win rate 0.553 ± 0.039 (SE). Pending: 8. Ungradable (no league line recorded): 0. Late picks included: 0.
 
 No skill claim is made: fewer than 256 graded games (pre-registered).
 
