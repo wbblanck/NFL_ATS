@@ -47,6 +47,23 @@ it commits them. It does not depend on any Claude session. Without the secret it
 - **Not covered:** the "PICK MISSING" warning exists only in `alert --watch` (prints from a Claude session,
   which cannot reach a phone). A game that gets no pick sends nothing.
 
+## Default picks (early pick stands if the final run fails)
+
+Owner decision 2026-12-22. Every game with a pool line gets an early pick saved before its lock, so a failed or missing lock
+run no longer leaves the game without one (`src/engine/picks/default_picks.py`).
+
+- **When it is saved:** `python -m engine save-defaults` runs in `publish-dashboard.yml` (after pool lines land, after each
+  lock group, and on its crons) and in `capture-market.yml` (daily, and every 2 h on Tuesday). It uses the latest captured
+  market and the live pick rule, spends no API credits, and appends to `data/predictions/default_picks.csv` only when a pick,
+  pool line or market changed. It never writes within 5 minutes of a lock or after it.
+- **When it counts:** only when the lock has passed and `predictions.csv` has no final pick. The lock run never reads the
+  file, so final picks are made exactly as before and always replace the default.
+- **Records:** a default that stood has the class `DEFAULT_PICK` and its own W-L line in `live_record.md`. The Official
+  record stays final picks only. Games missed before this change have no default and stay missed.
+- **Alerts:** when a lock-run pass crashes, one phone alert names the default picks of the games still to lock. The CHECK PICKS
+  alert adds the default pick to each game that needs a one-off job.
+- **Limits:** a default can be a day or more old, and picks still have to be entered in CBS by hand.
+
 ## Data merged while a run waits
 
 A waiting run checks out the branch when it starts and picks up to an hour later. On 2026-11-26 the week 12 pool lines

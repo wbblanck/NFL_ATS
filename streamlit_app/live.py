@@ -95,6 +95,15 @@ def load_picks(root: Path = ROOT) -> dict[tuple[str, str], dict]:
                 continue
             hy, src = hybrid.pick(r.get("pick_team"), r.get("drift"), v1.get(r["game_id"]))
             out[(r["home_team"], r["away_team"])] = {**r, "hybrid_team": hy, "hybrid_source": src}
+    finals = {r["game_id"] for r in out.values()}
+    def_path = root / "data" / "predictions" / "default_picks.csv"
+    if def_path.exists():                                  # no final pick: the early pick saved before lock stands
+        with open(def_path, newline="") as fh:             # (same rule as engine.picks.default_picks.latest, kept free of polars)
+            rows = [r for r in csv.DictReader(fh)
+                    if dt.datetime.fromisoformat(r["saved_at"]) < dt.datetime.fromisoformat(r["lock_utc"])]
+        for r in sorted(rows, key=lambda r: dt.datetime.fromisoformat(r["saved_at"])):
+            if r["game_id"] not in finals:
+                out[(r["home_team"], r["away_team"])] = {**r, "label": "Default pick"}
     return out
 
 
@@ -126,7 +135,7 @@ def cards(games: list[dict], picks: dict) -> list[dict]:
         if p and p.get("league_line") not in (None, ""):
             ll = float(p["league_line"])
             rows = []
-            for who, team in (("Pick", p.get("pick_team")), ("Hybrid", p.get("hybrid_team"))):
+            for who, team in ((p.get("label") or "Pick", p.get("pick_team")), ("Hybrid", p.get("hybrid_team"))):
                 if not team or (who == "Hybrid" and team == p.get("pick_team")):
                     continue
                 m = cover_margin(team, h["code"], h["score"], a["score"], ll)

@@ -916,7 +916,7 @@ function sparkHtml(g, det) {
     <span class="k">${sp(pts[0][1])} → ${sp(last[1])} · ${tag}</span></div>`;
 }
 function modelsHtml(g) {
-  const items = [["Official", g.pick, null]];
+  const items = [[g.status === "default" ? "Default" : "Official", g.pick, null]];
   if (g.hy) items.push(["Hybrid", g.hy, g.hres]);
   if (g.kn) items.push(["Key-number", g.kn, g.kres]);
   if (g.ppick) items.push([g.pver === "proj-players-v3" ? "Player" : "Team-only", g.ppick, g.pres, (g.pflags || "").includes("INJ_STATUS_MISSING")]);
@@ -990,6 +990,7 @@ function card(g) {
   const nopick = g.status === "started_no_final_pick";   // kickoff passed with no pick recorded; picks are never added afterwards
   const status = g.res ? `<span class="tag final-${g.res === "W" ? "w" : "l"}">Final · ${esc(g.res)}</span>`
     : nopick ? `<span class="tag" title="No pick was recorded before kickoff">No pick</span>`
+    : g.status === "default" ? `<span class="tag" title="The final run failed, so the early pick saved before lock stands. Graded apart from the official record">Default pick${g.dres ? ` · ${esc(g.dres)}` : ""}</span>`
     : `<span class="tag" title="${g.status === "final" ? "The official pick is recorded and final" : "Based on the latest market snapshot; it can still change until the pick is locked"}">${g.status === "final" ? "Locked" : "Provisional"}</span>`;
   const team = t => `<div class="team${g.pick === t ? " pick" : ""}" style="--tc:${tc(t)[0]};--tp:${tc(t)[1]}">${logo(t)}<b>${esc(t)}</b><span>${sp(teamLine(g, t, g.line))}</span></div>`;
   const lv = LIVE[g.id], lcls = lv ? (lv.state === "in" ? " is-live" : " is-final") : "";
@@ -1011,7 +1012,7 @@ function card(g) {
       <div class="gauge"><i style="width:${fillW}%"></i><u style="left:${evenX}%"></u></div>
       <div class="gauge-scale"><span>45%</span><span>50% coin flip</span><span>60%</span></div>
     </div>`}
-    <div class="more"><span>${nopick ? "Missed lock" : `Pick at ${esc(g.pick_at)} ET`}</span><span>Details <span class="arrow">▾</span></span></div>
+    <div class="more"><span>${nopick ? "Missed lock" : g.status === "default" ? "Early pick, saved before lock" : `Pick at ${esc(g.pick_at)} ET`}</span><span>Details <span class="arrow">▾</span></span></div>
   </summary>
   <div class="detail">
     ${det.why ? `<ul class="why">${det.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
@@ -1362,8 +1363,8 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
 
 /* Picks locked vs provisional */
 (function () {
-  const g = D.games, lock = g.filter(x => x.status === "final").length, prov = g.filter(x => x.status === "provisional").length, other = g.length - lock - prov;
-  $("#pstat").innerHTML = `Week ${D.week} picks: <b>${lock} of ${g.length} locked</b>${prov ? ` · <b>${prov} provisional</b> (based on the latest market snapshot; can still change)` : ""}${other ? ` · ${other} with no final pick` : ""}`;
+  const g = D.games, lock = g.filter(x => x.status === "final").length, prov = g.filter(x => x.status === "provisional").length, def = g.filter(x => x.status === "default").length, other = g.length - lock - prov - def;
+  $("#pstat").innerHTML = `Week ${D.week} picks: <b>${lock} of ${g.length} locked</b>${prov ? ` · <b>${prov} provisional</b> (based on the latest market snapshot; can still change)` : ""}${def ? ` · ${def} on the default pick` : ""}${other ? ` · ${other} with no final pick` : ""}`;
 })();
 
 /* Tiebreaker: total points in the week's last game */

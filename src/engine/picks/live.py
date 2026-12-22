@@ -10,7 +10,7 @@ import polars as pl
 
 from engine import config
 from engine.data import league_lines, store
-from engine.picks import coverage, final
+from engine.picks import coverage, default_picks, final
 from engine.picks.grading import Result, grade_league, is_half_point
 
 MIN_GAMES_FOR_CLAIM = 256
@@ -158,12 +158,15 @@ def compute(sched: pl.DataFrame) -> tuple[dict, list[dict]]:
     # One class per pick (engine.picks.coverage), so every subset record ties back to prediction ids; plus the
     # scheduled games whose lock passed with no pick at all (owner decision 2026-11-26, audit A).
     summary["by_class"] = {c: {"W": sum(r["result"] == "W" for r in rows if r["class"] == c),
-                               "N": sum(r["class"] == c for r in rows)} for c in coverage.CLASSES if c != coverage.MISSING_PICK}
+                               "N": sum(r["class"] == c for r in rows)} for c in coverage.CLASSES if c not in (coverage.DEFAULT_PICK, coverage.MISSING_PICK)}
     summary["coverage"] = None
     if "kickoff_utc" in sched.columns:
         season = max((int(p["season"]) for p in preds), default=None)
-        rep = coverage.report(sched, preds, dt.datetime.now(dt.timezone.utc), season=season)
+        rep = coverage.report(sched, preds, dt.datetime.now(dt.timezone.utc), season=season, defaults=default_picks.latest())
         summary["coverage"] = {k: v for k, v in rep.items() if k != "rows"}   # rows: python -m engine coverage
+    # Early picks that stood because the final run failed: graded apart, never in W/L/N above (owner decision 2026-12-22).
+    summary["defaults"] = default_picks.grade(
+        default_picks.standing({p["game_id"] for p in preds}, dt.datetime.now(dt.timezone.utc)), scores)
     dis = [r for r in rows if r["shadow_pick"] and r["shadow_pick"] != r["pick"]]
     summary["shadow_keynum"] = {"W": sum(r["shadow_result"] == "W" for r in rows if r["shadow_result"]),
                                 "L": sum(r["shadow_result"] == "L" for r in rows if r["shadow_result"]),
@@ -286,6 +289,18 @@ def _class_split(s) -> str:
     return out
 
 
+def _default_note(s) -> str:
+    """Default (early) picks that stood because no final pick was made; stated apart from the Official record."""
+    d = s.get("defaults")
+    if not d or not d["rows"]:
+        return ""
+    return (f"\nDefault picks (the early pick saved before lock, used because the final run made no pick; not in the record above): "
+            f"{d['W']}-{d['L']}" + (f", {d['pending']} pending" if d["pending"] else "")
+            + f". Final and default picks together: {s['W'] + d['W']}-{s['L'] + d['L']}.\n"
+            + "\n".join(f"- {r['game_id']}: {r['pick']}, league line (home) {r['league_line']:+.1f}, saved {r['saved_at'][:16]}Z, "
+                        f"{r['score'] + ' ' + r['result'] if r['result'] else 'pending'}" for r in d["rows"]))
+
+
 def _imported_note(s) -> str:
     """Market Hawk comparison models (docs/imported_models_tracking.md), each record stated in full."""
     im = s.get("imported_models") or {}
@@ -320,6 +335,7 @@ def _write(rows, s):
          _market_split(s),
          _clv_note(s),
          _class_split(s),
+         _default_note(s),
          f"\nShadow key-number estimator (recorded, not used to pick): {s['shadow_keynum']['W']}-"
          f"{s['shadow_keynum']['L']}; it disagreed with the live pick {s['shadow_keynum']['disagreements']} times "
          f"and won {s['shadow_keynum']['keynum_wins_in_disagreements']} of those.",
