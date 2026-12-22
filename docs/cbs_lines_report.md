@@ -2,7 +2,7 @@
 
 Rules: `docs/cbs_lines_preregistration.md`. Regenerate: `python -m engine cbs-lines`.
 
-Games with a recorded pool line: **224**. A source counts as identified only with ≥ 45 games and a match rate ≥ 90%.
+Games with a recorded pool line: **240**. A source counts as identified only with ≥ 45 games and a match rate ≥ 90%.
 
 ## Q1: which source and time the pool line copies
 
@@ -160,6 +160,19 @@ No market or CBS-page snapshot inside the Tuesday window for this week (captures
 
 No market or CBS-page snapshot inside the Tuesday window for this week (captures began after it). Not analysable for Q1/Q2.
 
+### 2026-w16: 16 pool lines; Tuesday window 2026-12-22T13:00 to 2026-12-22T22:00 UTC
+
+| Source | Snapshot (UTC) | Games | Matched | Exact | Hook to fav | Hook to dog | Rate |
+|---|---|---|---|---|---|---|---|
+| book:betmgm | 2026-12-22T15:44 | 16 | 16 | 5 | 7 | 4 | 100% |
+| book:sxbet | 2026-12-22T15:44 | 16 | 16 | 5 | 7 | 4 | 100% |
+| cbs_page:FanDuel/SRADAR | 2026-12-22T16:43 | 6 | 6 | 4 | 1 | 1 | 100% |
+| cbs_page:MGM/SRADAR | 2026-12-22T16:43 | 4 | 4 | 1 | 2 | 1 | 100% |
+| book:draftkings | 2026-12-22T15:44 | 16 | 15 | 5 | 6 | 4 | 94% |
+| book:betonline | 2026-12-22T15:44 | 15 | 14 | 5 | 8 | 1 | 93% |
+| book:bovada | 2026-12-22T15:44 | 14 | 12 | 4 | 5 | 3 | 86% |
+| cbs_page:DraftKings/SRADAR | 2026-12-22T16:43 | 6 | 5 | 4 | 0 | 1 | 83% |
+
 ## Data limits
 
 - The market provider's historical endpoint cannot fill in snapshots before the first Tuesday capture. Tested 2026-09-29: it returned only games that had already kicked off, with book updates days older than the requested time and in-game or alternate lines, and no upcoming games. Those rows were removed.
@@ -183,4 +196,4 @@ If the market's whole number is fair, each side covers half of the non-push game
 
 ## Q4: market movement from the pool line to lock
 
-151 games: mean move -0.05, mean absolute move 0.94, moves of 1+ point 48%.
+163 games: mean move -0.05, mean absolute move 0.90, moves of 1+ point 45%.
