@@ -149,7 +149,7 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
                       "books": r.get("market_books"), "at": None if mt is None else _clock(mt), "lead": lead,
                       "pick_at": _clock(pick_at), "ph": r.get("proj_home"), "pa": r.get("proj_away"),
                       "ppick": r.get("proj_pick"), "pver": r.get("proj_version"), "pflags": r.get("proj_flags"),
-                      "hs": r.get("home_score"), "as": r.get("away_score"), "res": g.get("result"), "pres": pres,
+                      "hs": r.get("home_score"), "as": r.get("away_score"), "res": g.get("result"), "dres": g.get("default_result"), "pres": pres,
                       "xp": r.get("proj_why"), "hy": hy, "hysrc": hysrc, "hres": _result_char(g.get("hybrid")),
                       "kn": r.get("keynum_pick"), "kres": _result_char(g.get("shadow_result")),
                       "hk": hawk.get(r["game_id"], [])})
@@ -1246,6 +1246,7 @@ function stateBadge(x){
   if(x.res==='L')return '<span class="pill lost">✕ Lost</span>';
   if(x.status==='final')return `<span class="pill locked">Locked${x.at?' '+esc(x.at):''}</span>`;
   if(x.status==='provisional')return `<span class="pill prov">Provisional</span>`;
+  if(x.status==='default')return `<span class="pill none" title="The final run failed, so the early pick saved before lock stands">Default pick${x.dres?' · '+esc(x.dres):''}</span>`;
   return '<span class="pill none">No pick recorded</span>';
 }
 function foot(x){

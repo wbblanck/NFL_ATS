@@ -88,6 +88,7 @@ jobs:
             # so all 8 passes failed within seconds and two 4:25 games were missed. Pause between failed passes
             # and allow more of them; a crashed pass is retried until the window is empty or the passes run out.
             PUSH_FAILED=
+            DEFAULTS_SENT=   # one phone alert per run with the default (early) picks, sent when a pass first crashes
             for pass in $(seq 1 24); do
               T0=$(now_iso)
               python -m engine lock-run --wait --window-minutes "${{ inputs.window_minutes || '25' }}" \
@@ -95,7 +96,11 @@ jobs:
               if commit; then PUSH_FAILED=; else PUSH_FAILED=1; echo "::warning::push failed after pass $pass; continuing"; fi
               notify "$T0"
               grep -q "^REMAINING 0" pass.log && break
-              if ! grep -q "^REMAINING" pass.log; then echo "pass $pass crashed (no REMAINING line); waiting 20 s before retry"; sleep 20; fi
+              if ! grep -q "^REMAINING" pass.log; then
+                echo "pass $pass crashed (no REMAINING line); waiting 20 s before retry"
+                if [ -z "$DEFAULTS_SENT" ]; then python -m engine default-alert --window-minutes 90 || true; DEFAULTS_SENT=1; fi
+                sleep 20
+              fi
             done
             if [ -n "$PUSH_FAILED" ]; then echo "::error::final picks were not pushed to ${GITHUB_REF_NAME}"; exit 1; fi
           else

@@ -25,6 +25,9 @@
   grade              grade final predictions vs league line -> data/predictions/live_record.md
   coverage [--alert] one class per locked game, missed picks, and upcoming games no
                      recurring lock-run job covers (needs a one-off job)
+  save-defaults      save each upcoming game's early pick as its default (stands if the
+                     final run fails) -> data/predictions/default_picks.csv
+  default-alert      phone alert naming the default picks when a lock run crashes
   run --game ID      manual fallback: final pick for one game now (flagged
                      LATE_AFTER_LOCK if run after its lock)
 """
@@ -94,6 +97,9 @@ def main(argv=None) -> int:
     cv.add_argument("--since-hours", type=float, default=24, help="with --alert: report misses this recent")
     cv.add_argument("--alert", action="store_true", help="send the misses and needed one-off jobs to ntfy (never fails)")
     cv.add_argument("--csv", default=None, help="write one row per locked game to this path")
+    sub.add_parser("save-defaults")
+    da = sub.add_parser("default-alert")
+    da.add_argument("--window-minutes", type=float, default=90)
     r = sub.add_parser("run")
     r.add_argument("--game", required=True)
     a = ap.parse_args(argv)
@@ -190,7 +196,23 @@ def main(argv=None) -> int:
         print(f"frozen openers: {len(out)} games")
         return 0
 
+    if a.cmd == "default-alert":            # before the schedule download, which can be what broke the lock run
+        import datetime as _dt
+        from engine.picks import alerts, default_picks, final
+        txt = default_picks.failure_alert(final.existing_game_ids(), _dt.datetime.now(_dt.timezone.utc), a.window_minutes)
+        print(txt or "no default picks due in the window")
+        if txt:
+            print("ntfy: " + ("sent" if alerts.send(txt) else "not sent"))
+        return 0
+
     sched, sid = nflverse.regular_season_schedule(save=False)
+    if a.cmd == "save-defaults":
+        from engine.picks import default_picks
+        rows = default_picks.save(sched)
+        for r in rows:
+            print(f"{r['game_id']}: default {default_picks.text(r)} (market {r['market']}, drift {r['drift']})")
+        print(f"{len(rows)} default picks saved or updated")
+        return 0
     if a.cmd == "alert":
         import datetime as _dt
         import time as _time
@@ -331,6 +353,8 @@ def main(argv=None) -> int:
             lv, graded = live.compute(sched)         # read-only: does not rewrite live_record.md
             lv["claim_at"] = live.MIN_GAMES_FOR_CLAIM
             results = {r["game_id"]: r for r in graded}
+            for r in (lv.get("defaults") or {}).get("rows", []):       # shown on the card, never in a record
+                results[r["game_id"]] = {"default_result": r["result"]}
             from engine.picks import season as _season
             _hk = lv.get("imported_models_games") or {}            # Market Hawk comparisons, by game (never the pick)
             _wk = dict(zip(sched["game_id"].to_list(), sched["week"].to_list())) if _hk else {}
@@ -406,21 +430,24 @@ def main(argv=None) -> int:
         import csv as _csv
         import datetime as _dt
         from engine.data import store
-        from engine.picks import alerts, coverage, final
+        from engine.picks import alerts, coverage, default_picks, final
         now = _dt.datetime.now(_dt.timezone.utc)
         preds = [p for p in store.read_rows(final.predictions_path()) if not p.get("supersedes")]
         season = a.season or max((int(p["season"]) for p in preds), default=now.year)
-        rep = coverage.report(sched, preds, now, season=season, ahead_days=a.ahead_days)
+        rep = coverage.report(sched, preds, now, season=season, ahead_days=a.ahead_days,
+                              defaults=default_picks.latest())
         print(coverage.summary_line(rep))
         for r in rep["rows"]:
             if r["class"] == coverage.MISSING_PICK:
                 print("MISSING_PICK", r["game_id"], r["kickoff_utc"])
+            elif r["class"] == coverage.DEFAULT_PICK:
+                print("DEFAULT_PICK", r["game_id"], r["default"])
         for u in rep["needs_one_off_job"]:
             print("NEEDS_ONE_OFF_JOB", u["game_id"], "kickoff", u["kickoff_et"], "ET; fire ~", u["suggested_fire_et"],
-                  "ET, window_minutes", u["window_minutes"])
+                  "ET, window_minutes", u["window_minutes"], "default", u["default"] or "none saved")
         if a.csv:
             with open(a.csv, "w", newline="") as fh:
-                w = _csv.DictWriter(fh, fieldnames=["game_id", "week", "kickoff_utc", "prediction_id", "class"])
+                w = _csv.DictWriter(fh, fieldnames=["game_id", "week", "kickoff_utc", "prediction_id", "default", "class"])
                 w.writeheader(); w.writerows(rep["rows"])
         if a.alert:
             txt = coverage.alert_text(rep, now, a.since_hours)

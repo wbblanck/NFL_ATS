@@ -5,3 +5,4 @@ data/lines/api_usage.csv merge=union
 data/lines/market_captures.csv merge=union
 data/lines/cbs_open_captures.csv merge=union
 data/predictions/imported_models.csv merge=union
+data/predictions/default_picks.csv merge=union

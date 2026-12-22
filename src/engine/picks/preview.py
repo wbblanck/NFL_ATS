@@ -13,7 +13,7 @@ import polars as pl
 from engine import config
 from engine.data import league_lines, store
 from engine.models.margin_dist import MarginDist
-from engine.picks import final
+from engine.picks import default_picks, final
 from engine.picks.grading import is_half_point
 
 
@@ -90,6 +90,7 @@ def build(sched: pl.DataFrame, season: int, week: int, now: dt.datetime | None =
     wk = sched.filter((pl.col("season") == season) & (pl.col("week") == week)).sort("kickoff_utc")
     ll = {r["game_id"]: float(r["spread"]) for r in league_lines.load()}
     finals = {r["game_id"]: r for r in store.read_rows(final.predictions_path())}
+    stood = default_picks.standing(set(finals), now)
     mk = latest_market(set(wk["game_id"].to_list()))
     dist, _ = final.fit_dist(sched, now)
     tdist = final.fit_total_dist(sched, now)
@@ -122,6 +123,13 @@ def build(sched: pl.DataFrame, season: int, week: int, now: dt.datetime | None =
             out.append({**base, "status": "final", "market": f["market_at_lock"], "drift": f["drift"],
                         "p_home": f["p_home_cover"], "p_away": f["p_away_cover"], "pick": f["pick_team"],
                         "flags": f["flags"], "market_time": f["created_at"]})
+            continue
+        if gid in stood:                               # locked with no final pick: the default saved before lock stands
+            f = stood[gid]
+            ph = float(f["p_home_cover"]) if f["p_home_cover"] else None
+            out.append({**base, "status": "default", "league_line": float(f["league_line"]), "market": float(f["market"]),
+                        "drift": float(f["drift"]), "p_home": ph, "p_away": None if ph is None else 1 - ph,
+                        "pick": f["pick_team"], "flags": f["flags"], "market_time": f["market_captured_at"]})
             continue
         if g["kickoff_utc"] <= now:
             out.append({**base, "status": "started_no_final_pick", "market": None, "drift": None,

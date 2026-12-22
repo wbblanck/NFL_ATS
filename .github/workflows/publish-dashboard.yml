@@ -34,6 +34,7 @@ jobs:
         # The engine writes the data page, then design/build_dashboard.py renders the same data into the
         # scoreboard design. If the redesign step fails, the data page is kept so the app never goes stale.
         run: |
+          python -m engine save-defaults || echo "::warning::default picks not saved"
           python -m engine dashboard --season 2026 --out site/dashboard.html --log-provisional
           if python design/build_dashboard.py site/dashboard.html; then
             cp design/dashboard.html site/dashboard.html
@@ -45,6 +46,6 @@ jobs:
         run: |
           git config user.name "nfl-ats-engine"
           git config user.email "nfl-ats-engine@users.noreply.github.com"
-          git add site/dashboard.html data/predictions/provisional_log.csv
+          git add site/dashboard.html data/predictions/provisional_log.csv data/predictions/default_picks.csv
           git commit -m "dashboard: rebuild $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
           for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i*3)); done
