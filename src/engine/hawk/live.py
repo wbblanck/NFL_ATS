@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 from engine.hawk import games as G
-from engine.hawk.backfill import publish, to_rows
+from engine.hawk.backfill import listed_model, publish, to_rows
 from engine.hawk.models import COMPONENTS, build_component
 from engine.hawk.walkforward import run_walkforward
 from engine.hawk.weather import FC_HOURS, FC_PRECIP_MM, archived_forecasts
@@ -70,7 +70,7 @@ def unplayed(target: pd.DataFrame) -> pd.DataFrame:
 
 
 def run_live(season: int, week: int, forecast_dir: str | Path, live_forecast: str | Path, out_dir: str | Path,
-             verbose: bool = True) -> tuple[Path, pd.DataFrame]:
+             verbose: bool = True, depth: str | Path | None = None) -> tuple[Path, pd.DataFrame]:
     if season in G.HOLDOUT_SEASONS:
         raise SystemExit(f"{season} is the locked holdout")
     games = G.load_games()
@@ -87,6 +87,8 @@ def run_live(season: int, week: int, forecast_dir: str | Path, live_forecast: st
         print(f"{len(played)} finished and {len(todo)} unplayed target games; forecasts for {len(fc)} outdoor games "
               f"({int(fc.game_id.isin(todo.game_id).sum())} of them live)", flush=True)
     models = [build_component(m, fc) for m in COMPONENTS]
+    if depth:
+        models.append(listed_model(depth, todo, fc))
     preds = run_walkforward(games, models, [season], verbose=verbose)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     pub = publish(preds[preds.game_id.isin(todo.game_id)])
@@ -106,8 +108,9 @@ def main(argv=None) -> int:
     ap.add_argument("--forecast-dir", required=True)
     ap.add_argument("--live-forecast", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--depth", help="nflverse depth-chart parquet; adds ridge_v3_qb")
     a = ap.parse_args(argv)
-    path, rows = run_live(a.season, a.week, a.forecast_dir, a.live_forecast, a.out)
+    path, rows = run_live(a.season, a.week, a.forecast_dir, a.live_forecast, a.out, depth=a.depth)
     print("wrote", path, len(rows), "rows,", rows.game_id.nunique(), "games")
     return 0
 

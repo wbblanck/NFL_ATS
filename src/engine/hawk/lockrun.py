@@ -27,7 +27,7 @@ import pandas as pd
 
 from engine.hawk import forecasts
 from engine.hawk import games as G
-from engine.hawk import panels
+from engine.hawk import panels, starters
 from engine.hawk.live import run_live
 from engine.picks import imported_models as im
 
@@ -107,10 +107,24 @@ def run(window_minutes: float, lead_minutes: float, give_up_minutes: float, work
     fc_dir = Path(G.RAW_DIR) / f"forecasts_{season}"
     _retry(lambda: forecasts.fetch_archive(season, through, fc_dir), give_up, "forecast archive", now, sleep)
     written = []
+    depth = None
+    try:
+        depth = starters.download(season) if refresh else starters.depth_path(season)
+        if not depth.exists():
+            depth = None
+    except Exception as e:  # the listed-starter model is extra: it must never cost the other five their rows
+        print(f"depth chart not available ({e}); ridge_v3_qb skipped", file=sys.stderr)
+        depth = None
     for week, wk in todo.groupby("week"):
         live_json = Path(G.RAW_DIR) / f"live_forecast_w{int(week):02d}.json"
         _retry(lambda: forecasts.fetch_live(season, int(week), live_json), give_up, "live forecast", now, sleep)
-        path, out = run_live(season, int(week), fc_dir, live_json, work)
+        try:
+            path, out = run_live(season, int(week), fc_dir, live_json, work, depth=depth)
+        except Exception as e:
+            if depth is None:
+                raise
+            print(f"run with ridge_v3_qb failed ({e}); running the five without it", file=sys.stderr)
+            path, out = run_live(season, int(week), fc_dir, live_json, work)
         ids = set(wk.game_id)
         out = out[out.game_id.isin(ids)].copy()
         # never write a row at or after its game's lock (a slow run must not slip a late row in)

@@ -36,6 +36,7 @@ MODELS = {
     "xgb_v3_huber": "XGBoost v3 (Huber)",
     "blend_rx3": "Ridge v3 + XGBoost v3 blend",
     "c5": "Ridge v3 + 3 XGBoost variants",
+    "ridge_v3_qb": "Ridge v3 + listed starter",
 }
 
 

@@ -62,11 +62,11 @@ def slots_for(kickoffs: dict[str, dt.datetime]) -> tuple[dict[str, int], list[di
     return index, meta
 
 
-HAWK_SHORT = {"ridge_v3": "Ridge v3", "ridge_v2": "Ridge v2", "xgb_v3_huber": "XGB Huber", "blend_rx3": "Blend", "c5": "C5"}
+HAWK_SHORT = {"ridge_v3": "Ridge v3", "ridge_v2": "Ridge v2", "xgb_v3_huber": "XGB Huber", "blend_rx3": "Blend", "c5": "C5", "ridge_v3_qb": "R3+QB"}
 
 
 def _hawk_picks(rows: list[dict]) -> dict[str, list]:
-    """game_id -> [[short label, picked team, 'W'/'L'/None, basis]] for the five tracked Market Hawk models
+    """game_id -> [[short label, picked team, 'W'/'L'/None, basis]] for the tracked Market Hawk models
     (docs/imported_models_tracking.md). Comparison only; a problem here must never block the page.
     basis: live (written before lock), backfill (rerun after the games) or late (labelled live but at/after lock)."""
     from engine.picks import imported_models as im

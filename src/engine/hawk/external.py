@@ -126,8 +126,11 @@ class ExternalFeatures:
             self.inj[key] = min(self.inj.get(key, np.iinfo("int64").max), int(t))
         self.inj_seasons = set(panels["injuries"]["season"].astype(int).unique().tolist())
 
-    def features(self, rows: pd.DataFrame) -> pd.DataFrame:
-        """EXTERNAL_COLUMNS for ``rows`` (indexed like ``rows``); scores of ``rows`` are never read."""
+    def features(self, rows: pd.DataFrame, listed: dict | None = None) -> pd.DataFrame:
+        """EXTERNAL_COLUMNS for ``rows`` (indexed like ``rows``); scores of ``rows`` are never read.
+
+        ``listed``: (game_id, franchise) -> player id of a listed starter (``starters.py``). Where it names someone other
+        than the expected starter, only ``qb_epa`` changes, to that player's value."""
         T = to_ns(prediction_time(rows))
         seasons, weeks = rows["season"].to_numpy(int), rows["week"].to_numpy(int)
         out = {}
@@ -137,7 +140,8 @@ class ExternalFeatures:
             for fr in np.unique(frs):
                 idx = np.flatnonzero(frs == fr)
                 self._epa(fr, T[idx], idx, cols)
-                self._qb(fr, T[idx], seasons[idx], weeks[idx], idx, cols)
+                named = [listed.get((g, fr)) for g in rows["game_id"].to_numpy()[idx]] if listed else None
+                self._qb(fr, T[idx], seasons[idx], weeks[idx], idx, cols, named)
             out.update({f"{side}_{c}": v for c, v in cols.items()})
         return pd.DataFrame(out, index=rows.index)[list(EXTERNAL_COLUMNS)]
 
@@ -154,7 +158,7 @@ class ExternalFeatures:
             cols[f"{s}_epa_ewm"][idx] = a[f"ewm_{s}_epa"][k]
             cols[f"{s}_pass_epa_ewm"][idx] = a[f"ewm_{s}_pass_epa"][k]
 
-    def _qb(self, fr, T, seasons, weeks, idx, cols) -> None:
+    def _qb(self, fr, T, seasons, weeks, idx, cols, named=None) -> None:
         st = self.starters.get(fr)
         if st is None:
             return
@@ -176,7 +180,20 @@ class ExternalFeatures:
                 cols["qb_out"][idx[r]] = 1.0 if out else 0.0
                 if out:
                     val = QB_REPLACEMENT
+            if named and named[r] is not None and named[r] != pid:
+                val = self._listed_value(named[r], T[r])
             cols["qb_epa"][idx[r]] = val
+
+    def _listed_value(self, pid, t) -> float:
+        """A listed starter who is not the expected one: the same shrunk EPA per dropback, except that dropbacks short of
+        ``QB_PSEUDO`` count at replacement level, so a quarterback with no record is not rated as average."""
+        n = e = 0.0
+        pl = self.players.get(pid)
+        if pl is not None:
+            m = int(np.searchsorted(pl[0], t, side="left"))
+            j = max(m - QB_GAMES, 0)
+            n, e = pl[1][m] - pl[1][j], pl[2][m] - pl[2][j]
+        return (e + QB_REPLACEMENT * max(QB_PSEUDO - n, 0.0)) / (n + QB_PSEUDO)
 
 
 def _fr(games: pd.DataFrame, side: str) -> np.ndarray:
