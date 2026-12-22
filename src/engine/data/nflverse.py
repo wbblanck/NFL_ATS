@@ -7,6 +7,7 @@ name exactly which data it used.
 from __future__ import annotations
 
 import datetime as dt
+import time
 from zoneinfo import ZoneInfo
 
 import polars as pl
@@ -19,10 +20,26 @@ def snapshot_id(now: dt.datetime | None = None) -> str:
     return now.strftime("%Y%m%dT%H%M%SZ")
 
 
+def _with_retries(fn, attempts: int = 6, pause_seconds: float = 10.0, **kwargs):
+    """Call a nflreadpy loader, retrying a failed download.
+
+    The nflverse release asset briefly returns 404 while it is being replaced (2026-12-20: the Sunday
+    lock run crashed on it and missed DEN@LV and DAL@LA). Waits pause_seconds * attempt between tries
+    (10, 20, 30, 40, 50 s by default); the last error is raised."""
+    for i in range(1, attempts + 1):
+        try:
+            return fn(**kwargs)
+        except Exception as exc:  # noqa: BLE001 - any download failure is retried
+            if i == attempts:
+                raise
+            print(f"nflverse download failed (attempt {i}/{attempts}): {str(exc)[:120]}; retrying", flush=True)
+            time.sleep(pause_seconds * i)
+
+
 def pull(dataset: str, save: bool = True, **kwargs) -> tuple[pl.DataFrame, str]:
     import nflreadpy as nfl
 
-    df = getattr(nfl, f"load_{dataset}")(**kwargs)
+    df = _with_retries(getattr(nfl, f"load_{dataset}"), **kwargs)
     sid = snapshot_id()
     if save:
         out = config.path("raw") / "nflverse" / dataset / f"{sid}.parquet"
