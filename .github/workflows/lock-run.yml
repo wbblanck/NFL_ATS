@@ -84,14 +84,18 @@ jobs:
             # One lock group per pass: wait, pick at lock - lead, commit, repeat until the window is empty.
             # A failed push must not stop later lock groups from being picked (2026-11-15: it did, and SF@DAL was
             # missed); the next pass pushes this pass's commit too, and the step fails at the end if a push never worked.
+            # A pass that crashes before printing REMAINING (2026-12-20: nflverse 404) used to be retried at once,
+            # so all 8 passes failed within seconds and two 4:25 games were missed. Pause between failed passes
+            # and allow more of them; a crashed pass is retried until the window is empty or the passes run out.
             PUSH_FAILED=
-            for pass in 1 2 3 4 5 6 7 8; do
+            for pass in $(seq 1 24); do
               T0=$(now_iso)
               python -m engine lock-run --wait --window-minutes "${{ inputs.window_minutes || '25' }}" \
-                --lead-minutes "${{ inputs.lead_minutes || '5' }}" | tee pass.log || echo "pass $pass failed; retrying"
+                --lead-minutes "${{ inputs.lead_minutes || '5' }}" 2>&1 | tee pass.log || true
               if commit; then PUSH_FAILED=; else PUSH_FAILED=1; echo "::warning::push failed after pass $pass; continuing"; fi
               notify "$T0"
               grep -q "^REMAINING 0" pass.log && break
+              if ! grep -q "^REMAINING" pass.log; then echo "pass $pass crashed (no REMAINING line); waiting 20 s before retry"; sleep 20; fi
             done
             if [ -n "$PUSH_FAILED" ]; then echo "::error::final picks were not pushed to ${GITHUB_REF_NAME}"; exit 1; fi
           else
