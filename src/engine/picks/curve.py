@@ -52,7 +52,7 @@ MODELS = ("official", "hybrid", "v1", "v3", "keynum")
 
 
 def hawk_series() -> list[tuple[str, str]]:
-    """The five tracked Market Hawk models as chart series ('hk_<model_id>'), appended after the house series."""
+    """The tracked Market Hawk models as chart series ('hk_<model_id>'), appended after the house series."""
     from engine.picks.imported_models import MODELS as HAWK
     return [(f"hk_{m}", f"{lab} (Market Hawk)") for m, lab in HAWK.items()]
 

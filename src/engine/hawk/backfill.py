@@ -20,12 +20,19 @@ from pathlib import Path
 import pandas as pd
 
 from engine.hawk import games as G
-from engine.hawk import panels
-from engine.hawk.models import BLENDS, COMPONENTS, PUBLISHED, build_component
+from engine.hawk import panels, starters
+from engine.hawk.external import default_panels
+from engine.hawk.models import BLENDS, COMPONENTS, EXTRA, PUBLISHED, ListedStarterRidge, build_component
 from engine.hawk.walkforward import run_walkforward
 from engine.hawk.weather import archived_forecasts
 
 SOURCE = "engine.hawk walk-forward backfill"
+
+
+def listed_model(depth: str | Path, target: pd.DataFrame, fc: pd.DataFrame) -> ListedStarterRidge:
+    """``ridge_v3_qb`` with the listed starters of the ``target`` games, from a saved depth-chart file."""
+    listed = starters.listed_starters(starters.load(depth), target, default_panels()["injuries"])
+    return ListedStarterRidge(listed, fc)
 
 
 def publish(components: pd.DataFrame) -> pd.DataFrame:
@@ -38,6 +45,7 @@ def publish(components: pd.DataFrame) -> pd.DataFrame:
             out[m] = sum(parts) / len(parts)        # same order of operations as Market Hawk's combo files
         else:
             out[m] = wide[m]
+    out.update({m: wide[m] for m in EXTRA if m in wide})
     long = pd.DataFrame(out).stack().rename("pred_home_margin").reset_index()
     long.columns = ["game_id", "model_id", "pred_home_margin"]
     return long
@@ -46,12 +54,13 @@ def publish(components: pd.DataFrame) -> pd.DataFrame:
 def to_rows(published: pd.DataFrame, kind: str, generated_at: str) -> pd.DataFrame:
     r = published.copy()
     r["generated_at"], r["kind"], r["source"] = generated_at, kind, SOURCE
-    r["model_order"] = r["model_id"].map({m: i for i, m in enumerate(PUBLISHED)})
+    r["model_order"] = r["model_id"].map({m: i for i, m in enumerate(PUBLISHED + EXTRA)})
     r = r.sort_values(["game_id", "model_order"]).drop(columns="model_order")
     return r[["game_id", "model_id", "pred_home_margin", "generated_at", "kind", "source"]].reset_index(drop=True)
 
 
-def run_backfill(season: int, forecast_dir: str | Path, out_dir: str | Path, verbose: bool = True) -> tuple[Path, Path]:
+def run_backfill(season: int, forecast_dir: str | Path, out_dir: str | Path, verbose: bool = True,
+                 depth: str | Path | None = None) -> tuple[Path, Path]:
     if season in G.HOLDOUT_SEASONS:
         raise SystemExit(f"{season} is the locked holdout")
     games = G.load_games()
@@ -61,6 +70,8 @@ def run_backfill(season: int, forecast_dir: str | Path, out_dir: str | Path, ver
         print(f"{int((games.season == season).sum())} finished {season} games; archived forecasts for {len(fc)} outdoor games",
               flush=True)
     models = [build_component(m, fc) for m in COMPONENTS]
+    if depth:
+        models.append(listed_model(depth, games[games.season == season], fc))
     preds = run_walkforward(games, models, [season], verbose=verbose)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -79,11 +90,12 @@ def main(argv=None) -> int:
     ap.add_argument("--forecast-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--build-data", action="store_true", help="download nflverse games and panels first")
+    ap.add_argument("--depth", help="nflverse depth-chart parquet; adds ridge_v3_qb")
     a = ap.parse_args(argv)
     if a.build_data:
         G.download_games(refresh=True)
         panels.download(a.season, refresh_seasons=(a.season,))
-    comp, csv_ = run_backfill(a.season, a.forecast_dir, a.out)
+    comp, csv_ = run_backfill(a.season, a.forecast_dir, a.out, depth=a.depth)
     print("wrote", comp, csv_)
     return 0
 

@@ -295,7 +295,8 @@ def _imported_note(s) -> str:
         out.append("\nMarket Hawk models (tracked comparisons, never used to pick; pick = home if predicted home margin > -pool "
                    "spread, graded on the pool line frozen in the Official prediction, else the recorded pool line). "
                    "Backfill = rerun after the games were played, not a live record. The five were the top five of 17 on "
-                   "2026 weeks 1-13, so their backfill record is selection-biased; only live rows (written before lock) are a fair test.")
+                   "2026 weeks 1-13, so their backfill record is selection-biased; only live rows (written before lock) are a fair test. "
+                   "ridge_v3_qb was added 2026-12-22 (Ridge v3 told the listed starting quarterback) and is not one of the five.")
         for m, x in shown.items():
             f = lambda d: f"{d['W']}-{d['L']}"
             o = x["official"]

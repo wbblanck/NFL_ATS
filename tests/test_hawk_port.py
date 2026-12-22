@@ -66,7 +66,7 @@ def test_frozen_constants():
     assert models.RidgeModel.ALPHAS == (1.0, 10.0, 100.0, 1000.0, 10000.0)
     assert models.BLENDS == {"blend_rx3": ("ridge_v3", "xgb_v3"),
                              "c5": ("ridge_v3", "xgb_v3", "xgb_v3_huber", "xgb_v3_shallow")}
-    assert models.PUBLISHED == tuple(im.MODELS)          # the ids the grading side accepts
+    assert models.PUBLISHED + models.EXTRA == tuple(im.MODELS)   # the ids the grading side accepts
     huber = models.build_component("xgb_v3_huber")
     assert huber.params["objective"] == "reg:pseudohubererror" and huber.params["huber_slope"] == 10.0
     shallow = models.build_component("xgb_v3_shallow")

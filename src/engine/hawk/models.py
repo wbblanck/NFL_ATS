@@ -91,7 +91,7 @@ class FeatureModel:
             from engine.hawk.external import ExternalFeatures
 
             self._ext, self._ext_hist_ref = ExternalFeatures(hist), hist
-        return base.join(self._ext.features(rows)[list(self.extra)])
+        return base.join(self._ext.features(rows, getattr(self, "_listed_now", None))[list(self.extra)])
 
     # subclasses implement
     def _make(self, target: str, hp):
@@ -206,6 +206,22 @@ class WeatherRidge(RidgeModel):
 
 
 
+class ListedStarterRidge(WeatherRidge):
+    """``ridge_v3_qb``: ridge_v3, fit the same way, told the listed starting quarterbacks of the games it predicts.
+
+    Training rows are untouched; only ``predict`` reads ``listed`` ((game_id, franchise) -> player id)."""
+
+    def __init__(self, listed: dict, forecasts: pd.DataFrame | None = None):
+        super().__init__("ridge_v3_qb", forecasts)
+        self.listed = listed
+
+    def predict(self, games: pd.DataFrame) -> pd.DataFrame:
+        self._listed_now = self.listed
+        try:
+            return super().predict(games)
+        finally:
+            self._listed_now = None
+
 
 XGB_PARAMS = dict(n_estimators=100, max_depth=3, learning_rate=0.03, subsample=0.8, colsample_bytree=0.8,
                   min_child_weight=20, reg_lambda=1.0, tree_method="hist", random_state=0, n_jobs=1,
@@ -285,6 +301,8 @@ BLENDS: dict[str, tuple[str, ...]] = {
 #: every model that is actually fit (the five published ids are these plus the two blends)
 COMPONENTS: tuple[str, ...] = ("ridge_v3", "ridge_v2", "xgb_v3", "xgb_v3_huber", "xgb_v3_shallow")
 PUBLISHED: tuple[str, ...] = ("ridge_v3", "ridge_v2", "xgb_v3_huber", "blend_rx3", "c5")
+#: comparison models added in NFL_ATS, not ported from Market Hawk (so not part of the parity check)
+EXTRA: tuple[str, ...] = ("ridge_v3_qb",)
 
 
 def build_component(model_id: str, forecasts: pd.DataFrame | None = None):

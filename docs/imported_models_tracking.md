@@ -21,6 +21,20 @@ Records are from Market Hawk's 2026-12-10 report (its project files, not this re
 best of 17 on those same 193 games, so that record overstates what to expect.** 108-85 is 56.0%, one-sided p about 0.057 before
 accounting for choosing the best of 17 correlated models. Only rows written before lock count as a fair test.
 
+## Sixth comparison: `ridge_v3_qb` (added 2026-12-22, owner request)
+
+Not a Market Hawk model. It is `ridge_v3`, fit the same way on the same training rows, told the **listed starting
+quarterback** of each game it predicts. The other five assume whoever threw the most in the team's previous game.
+
+- Listed starter: the top QB on the team's latest nflverse depth-chart snapshot at or before kickoff - 40 min, skipping
+  QBs the injury report had as Out or Doubtful (`src/engine/hawk/starters.py`). It is a depth chart, not a press release.
+- Only the quarterback EPA input changes, and only when the listed starter differs from the assumed one. Dropbacks short
+  of the 200 shrinkage count then use replacement level (-0.15), so a quarterback with no record is not rated average.
+- On 2026 weeks 1-15 (446 team-games) the listing named the actual starter 428 times, the previous-game rule 388.
+- The definition above was fixed before any `ridge_v3_qb` pick was graded. Its base, `ridge_v3`, was picked as the best of
+  the five so far, and weeks 1-15 are backfill, so only live rows are a fair test.
+- A failed depth-chart download skips this model only; the five still run.
+
 ## Pick rule (frozen)
 
 Home if predicted home margin (home minus away points) > -pool_spread, otherwise away. The pool spread is the home team's spread,
