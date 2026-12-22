@@ -321,3 +321,6 @@ capture_id,url,url_key,parsed_digest,file
 20261221T053356Z,https://www.cbssports.com/nfl/odds/2026/regular/week-16/,201ed5ac9b,1713bb971dbd4bbe845fac429b48d1a80d52f936a5fb2700d594e748473b125b,20261221T053356Z_201ed5ac9b.html.gz
 20261221T150942Z,https://www.cbssports.com/nfl/odds/,f3db15dfb0,8d71f45718b2ed183c8460cd671380063df375d56e0e5a66c9ff3a859db3f461,20261221T150942Z_f3db15dfb0.html.gz
 20261221T150942Z,https://www.cbssports.com/nfl/odds/2026/regular/week-15/,b138e3a3be,8d71f45718b2ed183c8460cd671380063df375d56e0e5a66c9ff3a859db3f461,20261221T150942Z_b138e3a3be.html.gz
+20261222T064057Z,https://www.cbssports.com/nfl/odds/,f3db15dfb0,c231ef5e54c6cd22c6bc020e527d44bb77dd145d4607c4b519cc4c56c2f892d8,20261222T064057Z_f3db15dfb0.html.gz
+20261222T064057Z,https://www.cbssports.com/nfl/odds/2026/regular/week-16/,201ed5ac9b,c231ef5e54c6cd22c6bc020e527d44bb77dd145d4607c4b519cc4c56c2f892d8,20261222T064057Z_201ed5ac9b.html.gz
+20261222T064057Z,https://www.cbssports.com/nfl/odds/2026/regular/week-17/,b8d9830fb0,abb6d2db273bba8aa25258ded6b9606fb1c92f7ddf0bb80478698b6666d68729,20261222T064057Z_b8d9830fb0.html.gz
