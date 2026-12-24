@@ -60,9 +60,16 @@ section { padding: 40px 0 0; }
 h2 { font: 900 26px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); margin: 0; }
 .head .k { text-align: right; }
 @media (max-width: 640px) { .head .k { text-align: left; } }
+@media (max-width: 420px) { .wk .sq { gap: 2px; } }
 
 /* Hero scoreboard */
 .hero { padding: 44px 0 0; display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
+@media (max-width: 900px) {   /* one column: the scoreboard comes right after the headline, the explainer follows it */
+  section.hero { gap: 0; }
+  .hero > div:first-child { display: contents; }
+  .hero h1 { margin-bottom: 18px; }
+  .hero .sub { order: 2; }
+}
 .kicker { font: 500 12px var(--mono); color: var(--amber); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 14px; }
 h1 { font: 900 clamp(2.6rem, 5.2vw, 4rem)/.94 var(--display); text-transform: uppercase; color: var(--ink); margin: 0; }
 .sub { max-width: 44ch; margin: 18px 0 0; }
@@ -178,6 +185,7 @@ button, [role="button"], .chip, .mchip { -webkit-user-select: none; user-select:
 @media (pointer: coarse) { .controls input, .controls select { font-size: 16px; min-height: 40px; } #sl-seek { min-height: 40px; } .rbtn { min-height: 40px; } }
 
 /* Game cards */
+.pendnote { margin: -2px 0 12px; }
 .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
 .game { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; transition: border-color 150ms; }
 @media (hover: hover) and (pointer: fine) { .game:hover { border-color: var(--line-2); } }
@@ -198,14 +206,22 @@ button, [role="button"], .chip, .mchip { -webkit-user-select: none; user-select:
 .team span { font: 11px var(--mono); color: #D3D9E3; }
 .team.pick { border: 2px solid var(--amber); box-shadow: 0 0 22px color-mix(in srgb, var(--tp) 45%, transparent); }
 .team.pick b { color: var(--amber); }
+@media (max-width: 520px) {   /* phones: logo beside the code, so a game takes less scrolling */
+  .team { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center; column-gap: 10px; text-align: left; padding: 10px 6px; }
+  .team .logo, .team .logo-alt { grid-row: 1 / 3; width: 52px; height: 52px; margin: 0; align-self: center; }
+  .team b { align-self: end; } .team span { align-self: start; margin-top: 2px; }
+  .at { padding: 0 6px; }
+}
 .logo { display: block; object-fit: contain; }
+/* Logos with no light edge of their own get a sharp 1px keyline (no blur), so navy and green marks show on their own color. */
+img.logo[data-t="LA"], img.logo[data-t="NYJ"], img.logo[data-t="NYG"] { filter: drop-shadow(1px 0 0 rgba(235,240,255,.75)) drop-shadow(-1px 0 0 rgba(235,240,255,.75)) drop-shadow(0 1px 0 rgba(235,240,255,.75)) drop-shadow(0 -1px 0 rgba(235,240,255,.75)); }
 .logo-alt { display: grid; place-items: center; border-radius: 8px; background: var(--well); font: 900 18px var(--display); color: var(--ink); }
 .stripe { display: flex; height: 4px; }
 .stripe i { flex: 1; }
 .team.pick::after { content: "PICK"; position: absolute; top: -8px; right: 8px; font: 500 9px var(--mono); letter-spacing: .1em; background: var(--amber); color: #120C00; padding: 1px 5px; border-radius: 3px; }
 .at { font: 11px var(--mono); color: var(--ink-3); padding: 0 8px; }
 .lines { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-.lines div { background: var(--well); border-radius: 6px; padding: 7px 9px; min-width: 0; }
+.lines > div { background: var(--well); border-radius: 6px; padding: 7px 9px; min-width: 0; }
 .lines .v { white-space: nowrap; font: 500 15px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
 .lines .v.amb { color: var(--amber); }
 .cover { margin-top: 10px; }
@@ -214,7 +230,8 @@ button, [role="button"], .chip, .mchip { -webkit-user-select: none; user-select:
 .gauge { position: relative; height: 8px; background: var(--well); border-radius: 4px; margin-top: 6px; }
 .gauge i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--tp, var(--ink-2)); border-radius: 4px; }
 .gauge u { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink-3); }
-.gauge-scale { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--ink-3); margin-top: 3px; }
+.gauge-scale span:nth-child(2) { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }   /* under the 50% tick, not the middle of the bar */
+.gauge-scale { position: relative; display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--ink-3); margin-top: 3px; }
 .more { display: flex; justify-content: space-between; margin-top: 12px; font: 11px var(--mono); color: var(--ink-3); }
 .more .arrow { transition: transform 200ms; display: inline-block; }
 details[open] .more .arrow { transform: rotate(180deg); }
@@ -226,6 +243,7 @@ details[open] .more .arrow { transform: rotate(180deg); }
 .mini-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-bottom: 6px; }
 .mini-h > .k:last-child { margin-left: auto; white-space: nowrap; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg [hidden] { display: none; }   /* SVG elements ignore the hidden attribute on their own */
 .books { display: grid; gap: 3px; font: 11px var(--mono); }
 .books .b { display: grid; grid-template-columns: 82px 1fr 44px; gap: 8px; align-items: center; color: var(--ink-2); }
 .books .b.ref { color: var(--amber); }
@@ -260,8 +278,8 @@ tr.me td:first-child { color: var(--amber); }
 td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .weeks { display: grid; gap: 6px; }
 .wk { display: grid; grid-template-columns: 34px 1fr 50px; gap: 10px; align-items: center; font: 12px var(--mono); }
-.wk .sq { display: flex; gap: 3px; flex-wrap: wrap; }
-.wk .sq i { width: 12px; height: 16px; border-radius: 2px; background: var(--win); box-shadow: 0 0 6px rgba(47,203,122,.35); }
+.wk .sq { display: flex; gap: 3px; min-width: 0; }
+.wk .sq i { flex: 0 1 12px; min-width: 0; height: 16px; border-radius: 2px; background: var(--win); box-shadow: 0 0 6px rgba(47,203,122,.35); }
 .wk .sq i.x { background: var(--loss); opacity: .85; }
 .wk.bt .sq i { opacity: .4; }
 .wk .lbl { color: var(--ink-2); }
@@ -282,7 +300,7 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 
 /* Split-flap (airport board) */
 .fl { display: inline-block; background: linear-gradient(#1B2A4A 50%, #121D36 50%); border: 1px solid var(--line-2); border-radius: 5px; padding: .06em .2em .02em; margin: 0 2px; position: relative; overflow: hidden; line-height: 1.05; color: inherit; }
-.fl::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--ground); opacity: .7; }
+.fl::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ground); opacity: .35; }
 .fl i { font-style: normal; display: inline-block; }
 .fl.flap i { animation: flapIn .16s ease-out both; transform-origin: 50% 0; }
 @keyframes flapIn { 0% { transform: rotateX(-95deg); opacity: .3; } 100% { transform: none; opacity: 1; } }
@@ -310,6 +328,11 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
   .tally .tr { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 8px; }
   .tally .tr > :nth-child(4), .tally .th > :nth-child(4) { display: none; }
   .tally .tv { font-size: 21px; } .tally .tn { font-size: 17px; min-width: 0; overflow-wrap: anywhere; }
+  /* Name and numbers share a line; the note runs the full width under them instead of down a narrow column. */
+  .tally .tr:not(.th):not(.sep) .tn { display: contents; }
+  .tally .tr:not(.th):not(.sep) > .tv:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .tally .tr:not(.th):not(.sep) > .tv:nth-child(3) { grid-column: 3; grid-row: 1; }
+  .tally .tn small { grid-column: 1 / -1; grid-row: 2; margin: 0; }
 }
 @media (max-width: 380px) { .tally .tv { font-size: 16px; } .tally .tv.net { font-size: 15px; } .tally .tn { font-size: 15px; letter-spacing: .02em; } .tally .tr { gap: 4px 6px; } }
 @media (max-width: 520px) { .mchip { padding: 5px 9px; font-size: 12px; gap: 5px; } .mchip svg { width: 16px; } }
@@ -358,7 +381,7 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 @keyframes lvp { 0% { box-shadow: 0 0 0 0 rgba(240,82,74,.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(240,82,74,0); } }
 .game.is-live { border-color: color-mix(in srgb, var(--tp) 60%, var(--line-2)); animation: breathe 3.6s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 22px color-mix(in srgb, var(--tp) 38%, transparent); } }
-.lvs { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 0 0 10px; background: var(--well); border: 1px solid var(--line); border-left: 3px solid var(--ink-3); border-radius: 6px; padding: 8px 10px; }
+.lvs { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 10px 0 0; background: var(--well); border: 1px solid var(--line); border-left: 3px solid var(--ink-3); border-radius: 6px; padding: 8px 10px; }
 .lvs.cov { border-left-color: var(--win); } .lvs.miss { border-left-color: var(--loss); }
 .lvs .st { display: inline-flex; align-items: center; gap: 7px; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 .lvs .sc { grid-column: 1 / -1; grid-row: 2; font: 900 26px/1 var(--display); color: var(--ink); letter-spacing: .03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -427,10 +450,10 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .mp .ok { color: var(--win); } .mp .no { color: var(--loss); }
 
 /* Card sparkline */
-.spkrow { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-top: 10px; background: var(--well); border-radius: 6px; padding: 7px 9px; }
+.spkrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; margin-top: 10px; background: var(--well); border-radius: 6px; padding: 7px 9px; }
 .spkrow .k { font-size: 11px; } .spkrow .k:first-child { white-space: nowrap; } .spk { height: 30px; }
 .mvtag { display: inline-flex; align-items: center; gap: 4px; }
-@media (max-width: 480px) { .spkrow { grid-template-columns: auto 1fr; } .spkrow .k:last-child { grid-column: 1 / -1; } }
+.spkrow .k:last-child { grid-column: 1 / -1; }   /* caption under the line: beside it, it squeezed the line to nothing on wide screens */
 .mvleg { font: 11px var(--mono); color: var(--ink-3); margin-top: 4px; }
 
 /* Finals replay */
@@ -458,7 +481,7 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .lr-tiles b { display: block; font: 900 34px/1 var(--display); color: var(--ink); }
 .lr-tiles .late b { color: var(--loss); }
 .lr-tiles span { display: block; margin-top: 4px; font: 11px/1.25 var(--mono); }
-@media (max-width: 640px) { .lr-tiles { grid-template-columns: repeat(3, 1fr); } .lr-tiles b { font-size: 28px; } }
+@media (max-width: 640px) { .lr-tiles { grid-template-columns: repeat(3, 1fr); } .lr-tiles b { font-size: 28px; } .lr-tiles button:first-child { grid-column: span 2; } }
 .lr-swing { margin: 0 0 16px; }
 .lr-swing .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font: 12px var(--mono); color: var(--ink-2); margin-bottom: 6px; }
 .lr-swing .top b { color: var(--ink); font-weight: 500; }
@@ -490,7 +513,7 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .lrc-bar { display: flex; align-items: center; gap: 10px; min-height: 30px; margin: 0 0 4px; }
 .lrc .play { min-height: 32px; cursor: pointer; font: 500 12px var(--mono); color: var(--ink); border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 12px; flex: none; background: var(--panel-2); }
 .lrc .play:disabled { opacity: .5; cursor: default; }
-.lrc .rclock { font: 11.5px var(--mono); color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrc .rclock { font: 11.5px var(--mono); color: var(--ink-2); min-width: 0; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { .lrc-bar { display: none; } }
 .lrc .f-q { stroke: var(--line-2); stroke-width: 1; } .lrc .f-x { stroke: var(--ink-3); stroke-width: 1; }
 .lrc .f-end { stroke: var(--panel); stroke-width: 2; }
@@ -534,9 +557,10 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .misses { display: flex; gap: 8px; align-items: flex-end; height: 130px; position: relative; margin-top: 20px; }
 .misses .avg { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--ink-3); pointer-events: none; }
 .mleg { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 11px var(--mono); color: var(--ink-3); } .mleg i { width: 18px; border-top: 1px dashed var(--ink-3); }
-.mb { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
+.mb { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
 .mb i { width: 100%; max-width: 34px; background: var(--ink-2); border-radius: 3px 3px 0 0; display: block; } .mb i.l { background: var(--loss); }
-.mb span { font: 11px var(--mono); color: var(--ink-3); } .mb b { font: 500 11px var(--mono); color: var(--ink); order: -1; }
+.mb span { font: 11px var(--mono); color: var(--ink-3); white-space: nowrap; } .mb em { font-style: normal; }
+@media (max-width: 520px) { .misses { gap: 3px; } .mb .wx { display: none; } }   /* "W1 2 3 …" so 18 weeks fit a phone */ .mb b { font: 500 11px var(--mono); color: var(--ink); order: -1; }
 
 /* Tables, picks status, explainer */
 .tbl { overflow-x: auto; }
@@ -547,6 +571,9 @@ table.gridt .tag { font-size: 11px; }
 details.fold > summary { cursor: pointer; font: 600 13px var(--body); color: var(--ink); letter-spacing: .02em; padding: 2px 0; }
 details.fold > summary .k { margin-left: 10px; }
 details.fold[open] > summary { margin-bottom: 12px; }
+details.fold.notes { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
+details.fold.notes > summary { min-height: 36px; padding: 8px 0; }
+details.fold.notes .sim-note { font: 13px/1.55 var(--body); color: var(--ink-2); }
 .pstat { margin-top: 8px; font: 12px/1.5 var(--mono); color: var(--ink-2); }
 .pstat b { color: var(--ink); font-weight: 500; }
 .howto p { margin: 0 0 12px; font-size: 14px; max-width: 78ch; } .howto p b { color: var(--ink); }
@@ -573,6 +600,15 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
 #intro.out { opacity: 0; pointer-events: none; }
 #intro video { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9; background: #070C18; pointer-events: none; }
 #intro .skip { position: absolute; top: 12px; right: 12px; font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #9AA4B2; background: rgba(7,12,24,.7); border: 1px solid #16213A; border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+@media (max-width: 520px) {   /* phones: two finals to a row, result on its own line under the pick */
+  .finals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fin .body { padding: 8px 9px 6px; min-width: 0; }
+  .fin .top { flex-wrap: wrap; row-gap: 2px; }
+  .fin .who { flex: 1 1 100%; gap: 6px; }
+  .fin .logo, .fin .logo-alt { width: 24px; height: 24px; }
+  .fin b { font-size: 19px; white-space: nowrap; }
+  .fin .mg { flex: 1; text-align: left; min-width: 0; }
+}
 </style>
 <script>window.__introDone = new Promise(r => { window.__introEnd = r; });</script>
 </head>
@@ -635,6 +671,7 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
       </select>
       <span class="count" id="count"></span>
     </div>
+    <p class="pendnote k" id="pendnote" hidden>* on a model pick: injury statuses not yet published, so that pick is not counted in the record</p>
     <div class="games" id="games"></div>
   </section>
 
@@ -646,9 +683,10 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
         <div id="curve"></div>
         <div class="mkeys" id="curve-key"></div>
         <p class="sim-note" id="sim-note" hidden></p>
-        <p class="sim-note" id="baseline-note"></p>
-        <p class="sim-note" id="games-note"></p>
         <p class="verdict" id="verdict"></p>
+        <details class="fold notes"><summary>How to read these lines <span class="k">backtests, reruns, luck</span></summary>
+          <p class="sim-note" id="baseline-note"></p>
+          <p class="sim-note" id="games-note"></p></details>
       </div>
       <div class="pane">
         <div class="mini-h"><span class="k">Official pick by week</span><span class="k">W–L</span></div>
@@ -920,8 +958,8 @@ function modelsHtml(g) {
   if (g.hy) items.push(["Hybrid", g.hy, g.hres]);
   if (g.kn) items.push(["Key-number", g.kn, g.kres]);
   if (g.ppick) items.push([g.pver === "proj-players-v3" ? "Player" : "Team-only", g.ppick, g.pres, (g.pflags || "").includes("INJ_STATUS_MISSING")]);
-  const diff = items.slice(1).some(i => i[1] !== g.pick);
-  const main = `<div class="mrow${diff ? " diff" : ""}"><span class="k">Model picks</span>${items.map(([l, t, r, pend], i) => `<span class="mp${i === 0 ? " off" : t !== g.pick ? " dif" : ""}"${pend ? ' title="Injury statuses were not published at pick time, so this pick is not counted in the record"' : ""}><em>${l}${pend ? "*" : ""}</em>${logo(t)}<b>${esc(t)}</b>${i && t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}${items.some(i => i[3]) ? '<span class="k" style="flex:1 1 100%">* injury statuses not yet published; not counted in the record</span>' : ""}</div>`;
+  const diff = !!g.pick && items.slice(1).some(i => i[1] !== g.pick);   // with no official pick there is nothing to differ from
+  const main = `<div class="mrow${diff ? " diff" : ""}"><span class="k">Model picks</span>${items.map(([l, t, r, pend], i) => `<span class="mp${i === 0 ? " off" : g.pick && t !== g.pick ? " dif" : ""}"${pend ? ' title="Injury statuses were not published at pick time, so this pick is not counted in the record"' : ""}><em>${l}${pend ? "*" : ""}</em>${t ? logo(t) : ""}<b>${esc(t || "none")}</b>${i && g.pick && t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
   const hk = g.hk || [];
   const hkRow = !hk.length ? "" : `<div class="mrow"><span class="k" title="Tracked for comparison only; they never make the pick">Market Hawk</span>${hk.map(([l, t, r, b]) => `<span class="mp${t !== g.pick ? " dif" : ""}"${b === "backfill" ? ' title="Rerun after the games were played, not a live pick"' : b === "late" ? ' title="Written at or after the lock, not counted"' : ""}><em>${l}${b === "backfill" ? " (rerun)" : b === "late" ? " (late)" : ""}</em>${logo(t)}<b>${esc(t)}</b>${t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
   return main + hkRow;
@@ -1010,7 +1048,7 @@ function card(g) {
     ${nopick ? `<div class="cover"><div class="row"><span class="k">No pick was recorded before kickoff</span></div></div>` : `<div class="cover">
       <div class="row"><span class="k">${esc(g.pick)} cover chance</span><span class="pct">${pct(p)}</span></div>
       <div class="gauge"><i style="width:${fillW}%"></i><u style="left:${evenX}%"></u></div>
-      <div class="gauge-scale"><span>45%</span><span>50% coin flip</span><span>60%</span></div>
+      <div class="gauge-scale"><span>${Math.round(scaleLo * 100)}%</span><span style="left:${evenX}%">50% coin flip</span><span>${Math.round(scaleHi * 100)}%</span></div>
     </div>`}
     <div class="more"><span>${nopick ? "Missed lock" : g.status === "default" ? "Early pick, saved before lock" : `Pick at ${esc(g.pick_at)} ET`}</span><span>Details <span class="arrow">▾</span></span></div>
   </summary>
@@ -1029,6 +1067,7 @@ function renderGames() {
   gs = gs.slice().sort(s === "p" ? (a, b) => b.pick_p - a.pick_p : s === "gap" ? (a, b) => Math.abs(b.drift || 0) - Math.abs(a.drift || 0) || a.ko_iso.localeCompare(b.ko_iso) : (a, b) => a.ko_iso.localeCompare(b.ko_iso));
   $("#games").innerHTML = gs.map(card).join("") || `<p class="k">No games match.</p>`;
   $("#count").textContent = `Showing ${gs.length} of ${D.games.length}`;
+  $("#pendnote").hidden = !gs.some(g => g.ppick && (g.pflags || "").includes("INJ_STATUS_MISSING"));
   // Banner and check animations wait until they are on screen; a re-render (filter, sort) shows them settled.
   document.querySelectorAll(".flipb.pre").forEach(el => whenVisible(el, () => {
     const st = el.querySelector(".stage"), o = el.querySelector(".fc.old"), n = el.querySelector(".fc.new");
@@ -1123,7 +1162,11 @@ setLive(liveData);
     const btEnd = c.games.findIndex(g => g.kind !== "backtest");
     if (btEnd > 0) o += `<rect x="${X(0)}" y="${m.t}" width="${X(btEnd) - X(0)}" height="${H - m.t - m.b}" fill="rgba(255,255,255,.025)"/><text x="${X(0) + 3}" y="${m.t + 12}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono">backtest</text>`;
     o += `<polygon points="${pts(band)} ${band.map((b, i) => `${X(n - 1 - i).toFixed(1)},${Y(-band[n - 1 - i]).toFixed(1)}`).join(" ")}" fill="rgba(61,165,255,.13)"/>`;
-    let prev = null; c.games.forEach((g, i) => { if (g.week !== prev) { o += `<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.06)"/><text x="${X(i) + 3}" y="${H - 8}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono">W${g.week}</text>`; prev = g.week; } });
+    const wks = []; c.games.forEach((g, i) => { if (!wks.length || g.week !== wks[wks.length - 1][0]) wks.push([g.week, X(i)]); });
+    // Week labels thin out from the newest back, so they never run into each other on a narrow chart.
+    const named = new Set(); let edge = Infinity;
+    for (let j = wks.length - 1; j >= 0; j--) if (edge - wks[j][1] >= 28) { named.add(wks[j][0]); edge = wks[j][1]; }
+    o += wks.map(([w, x]) => `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.06)"/>${named.has(w) ? `<text x="${x + 3}" y="${H - 8}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono">W${w}</text>` : ""}`).join("");
     o += [-lim, 0, lim].map(v => `<text x="${m.l - 6}" y="${Y(v) + 3}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`).join("");
     o += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/>`;
     if (ghosts) o += `<g clip-path="url(#rv-ghosts)">${ghostPaths().map(q => `<polyline points="${pts(q)}" fill="none" stroke="rgba(180,200,255,.07)" stroke-width="1"/>`).join("")}</g>`;
@@ -1402,7 +1445,7 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
     <div class="calr"><span>2018–25</span><div class="calt"><u style="left:${nom}%"></u><i class="h" style="width:${c / d * 100}%"></i></div><b>${Math.round(c / d * 100)}%</b></div></div>`;
   $("#tb-cal").innerHTML = cal("50%", 50, in50, past.length, L50, LN) + cal("80%", 80, in80, past.length, L80, LN) + `<p class="note2">${past.length} weeks is too few to judge. The 2018–25 row is the ${LN} last games of those seasons.</p>`;
   const avg = past.length ? past.reduce((a, t) => a + t.miss, 0) / past.length : 0, top = Math.max(25, ...past.map(t => t.miss));
-  $("#tb-miss").innerHTML = past.length ? `<div class="misses"><div class="avg" style="bottom:${TYP / top * 100}%"></div>${past.map(t => `<div class="mb"><i class="${t.miss > TYP ? "l" : ""}" style="height:${t.miss / top * 100}%"></i><span>W${t.week}</span><b>${t.miss}</b></div>`).join("")}</div><div class="mleg"><i></i>${TYP} typical miss</div>
+  $("#tb-miss").innerHTML = past.length ? `<div class="misses"><div class="avg" style="bottom:${TYP / top * 100}%"></div>${past.map(t => `<div class="mb"><i class="${t.miss > TYP ? "l" : ""}" style="height:${t.miss / top * 100}%"></i><span><em class="${t === past[0] ? "" : "wx"}">W</em>${t.week}</span><b>${t.miss}</b></div>`).join("")}</div><div class="mleg"><i></i>${TYP} typical miss</div>
     <p class="note2">Points the final total missed our guess by. 2026 average: <b>${avg.toFixed(1)}</b>. About ${TYP} is typical, so the tiebreaker is mostly luck. Enter the guess as late as the pool allows, using the market total at that time.</p>` : "";
   $("#tb-tab").innerHTML = '<thead><tr><th>Week</th><th>Game</th><th class="r">Total</th><th class="r">Guess</th><th class="r">Final</th><th class="r">Miss</th></tr></thead><tbody>' +
     (D.tiebreak || []).map(r => `<tr><td>${r.week}</td><td>${esc(r.away)} @ ${esc(r.home)}</td><td class="r">${r.market_total ?? "—"}</td><td class="r">${r.guess ?? "—"}</td><td class="r">${r.actual ?? "—"}</td><td class="r">${r.miss ?? "—"}</td></tr>`).join("") + "</tbody>";
