@@ -381,7 +381,7 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 @keyframes lvp { 0% { box-shadow: 0 0 0 0 rgba(240,82,74,.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(240,82,74,0); } }
 .game.is-live { border-color: color-mix(in srgb, var(--tp) 60%, var(--line-2)); animation: breathe 3.6s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 22px color-mix(in srgb, var(--tp) 38%, transparent); } }
-.lvs { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 0 0 10px; background: var(--well); border: 1px solid var(--line); border-left: 3px solid var(--ink-3); border-radius: 6px; padding: 8px 10px; }
+.lvs { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 10px 0 0; background: var(--well); border: 1px solid var(--line); border-left: 3px solid var(--ink-3); border-radius: 6px; padding: 8px 10px; }
 .lvs.cov { border-left-color: var(--win); } .lvs.miss { border-left-color: var(--loss); }
 .lvs .st { display: inline-flex; align-items: center; gap: 7px; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
 .lvs .sc { grid-column: 1 / -1; grid-row: 2; font: 900 26px/1 var(--display); color: var(--ink); letter-spacing: .03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -958,8 +958,8 @@ function modelsHtml(g) {
   if (g.hy) items.push(["Hybrid", g.hy, g.hres]);
   if (g.kn) items.push(["Key-number", g.kn, g.kres]);
   if (g.ppick) items.push([g.pver === "proj-players-v3" ? "Player" : "Team-only", g.ppick, g.pres, (g.pflags || "").includes("INJ_STATUS_MISSING")]);
-  const diff = items.slice(1).some(i => i[1] !== g.pick);
-  const main = `<div class="mrow${diff ? " diff" : ""}"><span class="k">Model picks</span>${items.map(([l, t, r, pend], i) => `<span class="mp${i === 0 ? " off" : t !== g.pick ? " dif" : ""}"${pend ? ' title="Injury statuses were not published at pick time, so this pick is not counted in the record"' : ""}><em>${l}${pend ? "*" : ""}</em>${logo(t)}<b>${esc(t)}</b>${i && t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
+  const diff = !!g.pick && items.slice(1).some(i => i[1] !== g.pick);   // with no official pick there is nothing to differ from
+  const main = `<div class="mrow${diff ? " diff" : ""}"><span class="k">Model picks</span>${items.map(([l, t, r, pend], i) => `<span class="mp${i === 0 ? " off" : g.pick && t !== g.pick ? " dif" : ""}"${pend ? ' title="Injury statuses were not published at pick time, so this pick is not counted in the record"' : ""}><em>${l}${pend ? "*" : ""}</em>${t ? logo(t) : ""}<b>${esc(t || "none")}</b>${i && g.pick && t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
   const hk = g.hk || [];
   const hkRow = !hk.length ? "" : `<div class="mrow"><span class="k" title="Tracked for comparison only; they never make the pick">Market Hawk</span>${hk.map(([l, t, r, b]) => `<span class="mp${t !== g.pick ? " dif" : ""}"${b === "backfill" ? ' title="Rerun after the games were played, not a live pick"' : b === "late" ? ' title="Written at or after the lock, not counted"' : ""}><em>${l}${b === "backfill" ? " (rerun)" : b === "late" ? " (late)" : ""}</em>${logo(t)}<b>${esc(t)}</b>${t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
   return main + hkRow;
