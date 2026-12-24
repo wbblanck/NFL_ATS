@@ -600,6 +600,15 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
 #intro.out { opacity: 0; pointer-events: none; }
 #intro video { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9; background: #070C18; pointer-events: none; }
 #intro .skip { position: absolute; top: 12px; right: 12px; font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #9AA4B2; background: rgba(7,12,24,.7); border: 1px solid #16213A; border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+@media (max-width: 520px) {   /* phones: two finals to a row, result on its own line under the pick */
+  .finals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fin .body { padding: 8px 9px 6px; min-width: 0; }
+  .fin .top { flex-wrap: wrap; row-gap: 2px; }
+  .fin .who { flex: 1 1 100%; gap: 6px; }
+  .fin .logo, .fin .logo-alt { width: 24px; height: 24px; }
+  .fin b { font-size: 19px; white-space: nowrap; }
+  .fin .mg { flex: 1; text-align: left; min-width: 0; }
+}
 </style>
 <script>window.__introDone = new Promise(r => { window.__introEnd = r; });</script>
 </head>
