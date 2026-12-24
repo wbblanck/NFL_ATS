@@ -282,7 +282,7 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 
 /* Split-flap (airport board) */
 .fl { display: inline-block; background: linear-gradient(#1B2A4A 50%, #121D36 50%); border: 1px solid var(--line-2); border-radius: 5px; padding: .06em .2em .02em; margin: 0 2px; position: relative; overflow: hidden; line-height: 1.05; color: inherit; }
-.fl::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--ground); opacity: .7; }
+.fl::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ground); opacity: .35; }
 .fl i { font-style: normal; display: inline-block; }
 .fl.flap i { animation: flapIn .16s ease-out both; transform-origin: 50% 0; }
 @keyframes flapIn { 0% { transform: rotateX(-95deg); opacity: .3; } 100% { transform: none; opacity: 1; } }
