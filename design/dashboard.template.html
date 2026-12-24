@@ -1124,7 +1124,11 @@ setLive(liveData);
     const btEnd = c.games.findIndex(g => g.kind !== "backtest");
     if (btEnd > 0) o += `<rect x="${X(0)}" y="${m.t}" width="${X(btEnd) - X(0)}" height="${H - m.t - m.b}" fill="rgba(255,255,255,.025)"/><text x="${X(0) + 3}" y="${m.t + 12}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono">backtest</text>`;
     o += `<polygon points="${pts(band)} ${band.map((b, i) => `${X(n - 1 - i).toFixed(1)},${Y(-band[n - 1 - i]).toFixed(1)}`).join(" ")}" fill="rgba(61,165,255,.13)"/>`;
-    let prev = null; c.games.forEach((g, i) => { if (g.week !== prev) { o += `<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.06)"/><text x="${X(i) + 3}" y="${H - 8}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono">W${g.week}</text>`; prev = g.week; } });
+    const wks = []; c.games.forEach((g, i) => { if (!wks.length || g.week !== wks[wks.length - 1][0]) wks.push([g.week, X(i)]); });
+    // Week labels thin out from the newest back, so they never run into each other on a narrow chart.
+    const named = new Set(); let edge = Infinity;
+    for (let j = wks.length - 1; j >= 0; j--) if (edge - wks[j][1] >= 28) { named.add(wks[j][0]); edge = wks[j][1]; }
+    o += wks.map(([w, x]) => `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.06)"/>${named.has(w) ? `<text x="${x + 3}" y="${H - 8}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono">W${w}</text>` : ""}`).join("");
     o += [-lim, 0, lim].map(v => `<text x="${m.l - 6}" y="${Y(v) + 3}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`).join("");
     o += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/>`;
     if (ghosts) o += `<g clip-path="url(#rv-ghosts)">${ghostPaths().map(q => `<polyline points="${pts(q)}" fill="none" stroke="rgba(180,200,255,.07)" stroke-width="1"/>`).join("")}</g>`;
