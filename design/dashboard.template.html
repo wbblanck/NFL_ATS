@@ -64,6 +64,12 @@ h2 { font: 900 26px/1 var(--display); text-transform: uppercase; letter-spacing:
 
 /* Hero scoreboard */
 .hero { padding: 44px 0 0; display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
+@media (max-width: 900px) {   /* one column: the scoreboard comes right after the headline, the explainer follows it */
+  section.hero { gap: 0; }
+  .hero > div:first-child { display: contents; }
+  .hero h1 { margin-bottom: 18px; }
+  .hero .sub { order: 2; }
+}
 .kicker { font: 500 12px var(--mono); color: var(--amber); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 14px; }
 h1 { font: 900 clamp(2.6rem, 5.2vw, 4rem)/.94 var(--display); text-transform: uppercase; color: var(--ink); margin: 0; }
 .sub { max-width: 44ch; margin: 18px 0 0; }
