@@ -60,6 +60,7 @@ section { padding: 40px 0 0; }
 h2 { font: 900 26px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); margin: 0; }
 .head .k { text-align: right; }
 @media (max-width: 640px) { .head .k { text-align: left; } }
+@media (max-width: 420px) { .wk .sq { gap: 2px; } }
 
 /* Hero scoreboard */
 .hero { padding: 44px 0 0; display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
@@ -260,8 +261,8 @@ tr.me td:first-child { color: var(--amber); }
 td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .weeks { display: grid; gap: 6px; }
 .wk { display: grid; grid-template-columns: 34px 1fr 50px; gap: 10px; align-items: center; font: 12px var(--mono); }
-.wk .sq { display: flex; gap: 3px; flex-wrap: wrap; }
-.wk .sq i { width: 12px; height: 16px; border-radius: 2px; background: var(--win); box-shadow: 0 0 6px rgba(47,203,122,.35); }
+.wk .sq { display: flex; gap: 3px; min-width: 0; }
+.wk .sq i { flex: 0 1 12px; min-width: 0; height: 16px; border-radius: 2px; background: var(--win); box-shadow: 0 0 6px rgba(47,203,122,.35); }
 .wk .sq i.x { background: var(--loss); opacity: .85; }
 .wk.bt .sq i { opacity: .4; }
 .wk .lbl { color: var(--ink-2); }
