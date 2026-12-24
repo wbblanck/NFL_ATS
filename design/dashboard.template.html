@@ -1340,7 +1340,7 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
   if (a + f) $("#lr-swing").innerHTML = `<div class="top"><span>Late swings against us: <b>${a}</b></span><span>Late swings for us: <b>${f}</b></span></div><div class="bar" role="img" aria-label="${a} losses flipped in the last 5 minutes, ${f} wins flipped our way"><i class="a" style="flex:${a}"></i><i class="f" style="flex:${f}"></i></div><p>Games where the last 5:00 flipped the cover, in both directions. Our turnovers in losses: gave ${Sm.to_gave}, took ${Sm.to_took}.</p>`;
   const vals = Ls.flatMap(x => (x.flow || []).map(p => Math.abs(p[1])).concat([Math.abs(x.fin)])), YM = Math.min(28, Math.max(14, Math.ceil(Math.max(...vals) / 7) * 7));
   function flow(x, W) {
-    const H = Math.round(W * (W < 440 ? .38 : .5)) + 30, m = { l: 30, r: 40, t: 12, b: 20 }, pw = W - m.l - m.r, ph = H - m.t - m.b, T = x.flow ? Math.max(60, x.flow[x.flow.length - 1][0]) : 60;
+    const H = Math.round(W * .5) + 30, m = { l: 30, r: 40, t: 12, b: 20 }, pw = W - m.l - m.r, ph = H - m.t - m.b, T = x.flow ? Math.max(60, x.flow[x.flow.length - 1][0]) : 60;
     const X = t => m.l + t / T * pw, cl = v => Math.max(-YM, Math.min(YM, v)), Y = v => m.t + (1 - (cl(v) + YM) / (2 * YM)) * ph;
     let o = `<rect class="f-late" x="${X(55)}" y="${m.t}" width="${X(60) - X(55)}" height="${ph}"/>`;
     for (const q of [15, 30, 45, 60]) o += `<line class="f-q" x1="${X(q)}" x2="${X(q)}" y1="${m.t}" y2="${m.t + ph}"/>`;
