@@ -222,7 +222,8 @@ button, [role="button"], .chip, .mchip { -webkit-user-select: none; user-select:
 .gauge { position: relative; height: 8px; background: var(--well); border-radius: 4px; margin-top: 6px; }
 .gauge i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--tp, var(--ink-2)); border-radius: 4px; }
 .gauge u { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink-3); }
-.gauge-scale { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--ink-3); margin-top: 3px; }
+.gauge-scale span:nth-child(2) { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }   /* under the 50% tick, not the middle of the bar */
+.gauge-scale { position: relative; display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--ink-3); margin-top: 3px; }
 .more { display: flex; justify-content: space-between; margin-top: 12px; font: 11px var(--mono); color: var(--ink-3); }
 .more .arrow { transition: transform 200ms; display: inline-block; }
 details[open] .more .arrow { transform: rotate(180deg); }
@@ -1021,7 +1022,7 @@ function card(g) {
     ${nopick ? `<div class="cover"><div class="row"><span class="k">No pick was recorded before kickoff</span></div></div>` : `<div class="cover">
       <div class="row"><span class="k">${esc(g.pick)} cover chance</span><span class="pct">${pct(p)}</span></div>
       <div class="gauge"><i style="width:${fillW}%"></i><u style="left:${evenX}%"></u></div>
-      <div class="gauge-scale"><span>45%</span><span>50% coin flip</span><span>60%</span></div>
+      <div class="gauge-scale"><span>${Math.round(scaleLo * 100)}%</span><span style="left:${evenX}%">50% coin flip</span><span>${Math.round(scaleHi * 100)}%</span></div>
     </div>`}
     <div class="more"><span>${nopick ? "Missed lock" : g.status === "default" ? "Early pick, saved before lock" : `Pick at ${esc(g.pick_at)} ET`}</span><span>Details <span class="arrow">▾</span></span></div>
   </summary>
