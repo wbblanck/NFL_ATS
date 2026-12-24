@@ -179,6 +179,7 @@ button, [role="button"], .chip, .mchip { -webkit-user-select: none; user-select:
 @media (pointer: coarse) { .controls input, .controls select { font-size: 16px; min-height: 40px; } #sl-seek { min-height: 40px; } .rbtn { min-height: 40px; } }
 
 /* Game cards */
+.pendnote { margin: -2px 0 12px; }
 .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
 .game { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; transition: border-color 150ms; }
 @media (hover: hover) and (pointer: fine) { .game:hover { border-color: var(--line-2); } }
@@ -638,6 +639,7 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
       </select>
       <span class="count" id="count"></span>
     </div>
+    <p class="pendnote k" id="pendnote" hidden>* on a model pick: injury statuses not yet published, so that pick is not counted in the record</p>
     <div class="games" id="games"></div>
   </section>
 
@@ -924,7 +926,7 @@ function modelsHtml(g) {
   if (g.kn) items.push(["Key-number", g.kn, g.kres]);
   if (g.ppick) items.push([g.pver === "proj-players-v3" ? "Player" : "Team-only", g.ppick, g.pres, (g.pflags || "").includes("INJ_STATUS_MISSING")]);
   const diff = items.slice(1).some(i => i[1] !== g.pick);
-  const main = `<div class="mrow${diff ? " diff" : ""}"><span class="k">Model picks</span>${items.map(([l, t, r, pend], i) => `<span class="mp${i === 0 ? " off" : t !== g.pick ? " dif" : ""}"${pend ? ' title="Injury statuses were not published at pick time, so this pick is not counted in the record"' : ""}><em>${l}${pend ? "*" : ""}</em>${logo(t)}<b>${esc(t)}</b>${i && t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}${items.some(i => i[3]) ? '<span class="k" style="flex:1 1 100%">* injury statuses not yet published; not counted in the record</span>' : ""}</div>`;
+  const main = `<div class="mrow${diff ? " diff" : ""}"><span class="k">Model picks</span>${items.map(([l, t, r, pend], i) => `<span class="mp${i === 0 ? " off" : t !== g.pick ? " dif" : ""}"${pend ? ' title="Injury statuses were not published at pick time, so this pick is not counted in the record"' : ""}><em>${l}${pend ? "*" : ""}</em>${logo(t)}<b>${esc(t)}</b>${i && t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
   const hk = g.hk || [];
   const hkRow = !hk.length ? "" : `<div class="mrow"><span class="k" title="Tracked for comparison only; they never make the pick">Market Hawk</span>${hk.map(([l, t, r, b]) => `<span class="mp${t !== g.pick ? " dif" : ""}"${b === "backfill" ? ' title="Rerun after the games were played, not a live pick"' : b === "late" ? ' title="Written at or after the lock, not counted"' : ""}><em>${l}${b === "backfill" ? " (rerun)" : b === "late" ? " (late)" : ""}</em>${logo(t)}<b>${esc(t)}</b>${t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
   return main + hkRow;
@@ -1032,6 +1034,7 @@ function renderGames() {
   gs = gs.slice().sort(s === "p" ? (a, b) => b.pick_p - a.pick_p : s === "gap" ? (a, b) => Math.abs(b.drift || 0) - Math.abs(a.drift || 0) || a.ko_iso.localeCompare(b.ko_iso) : (a, b) => a.ko_iso.localeCompare(b.ko_iso));
   $("#games").innerHTML = gs.map(card).join("") || `<p class="k">No games match.</p>`;
   $("#count").textContent = `Showing ${gs.length} of ${D.games.length}`;
+  $("#pendnote").hidden = !gs.some(g => g.ppick && (g.pflags || "").includes("INJ_STATUS_MISSING"));
   // Banner and check animations wait until they are on screen; a re-render (filter, sort) shows them settled.
   document.querySelectorAll(".flipb.pre").forEach(el => whenVisible(el, () => {
     const st = el.querySelector(".stage"), o = el.querySelector(".fc.old"), n = el.querySelector(".fc.new");
