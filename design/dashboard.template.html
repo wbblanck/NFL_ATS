@@ -444,10 +444,10 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .mp .ok { color: var(--win); } .mp .no { color: var(--loss); }
 
 /* Card sparkline */
-.spkrow { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-top: 10px; background: var(--well); border-radius: 6px; padding: 7px 9px; }
+.spkrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; margin-top: 10px; background: var(--well); border-radius: 6px; padding: 7px 9px; }
 .spkrow .k { font-size: 11px; } .spkrow .k:first-child { white-space: nowrap; } .spk { height: 30px; }
 .mvtag { display: inline-flex; align-items: center; gap: 4px; }
-@media (max-width: 480px) { .spkrow { grid-template-columns: auto 1fr; } .spkrow .k:last-child { grid-column: 1 / -1; } }
+.spkrow .k:last-child { grid-column: 1 / -1; }   /* caption under the line: beside it, it squeezed the line to nothing on wide screens */
 .mvleg { font: 11px var(--mono); color: var(--ink-3); margin-top: 4px; }
 
 /* Finals replay */
