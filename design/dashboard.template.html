@@ -227,6 +227,7 @@ details[open] .more .arrow { transform: rotate(180deg); }
 .mini-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-bottom: 6px; }
 .mini-h > .k:last-child { margin-left: auto; white-space: nowrap; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg [hidden] { display: none; }   /* SVG elements ignore the hidden attribute on their own */
 .books { display: grid; gap: 3px; font: 11px var(--mono); }
 .books .b { display: grid; grid-template-columns: 82px 1fr 44px; gap: 8px; align-items: center; color: var(--ink-2); }
 .books .b.ref { color: var(--amber); }
