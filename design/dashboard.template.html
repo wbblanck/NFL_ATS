@@ -536,9 +536,10 @@ td .note { display: block; font: 11px var(--mono); color: var(--ink-3); }
 .misses { display: flex; gap: 8px; align-items: flex-end; height: 130px; position: relative; margin-top: 20px; }
 .misses .avg { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--ink-3); pointer-events: none; }
 .mleg { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 11px var(--mono); color: var(--ink-3); } .mleg i { width: 18px; border-top: 1px dashed var(--ink-3); }
-.mb { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
+.mb { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
 .mb i { width: 100%; max-width: 34px; background: var(--ink-2); border-radius: 3px 3px 0 0; display: block; } .mb i.l { background: var(--loss); }
-.mb span { font: 11px var(--mono); color: var(--ink-3); } .mb b { font: 500 11px var(--mono); color: var(--ink); order: -1; }
+.mb span { font: 11px var(--mono); color: var(--ink-3); white-space: nowrap; } .mb em { font-style: normal; }
+@media (max-width: 520px) { .misses { gap: 3px; } .mb .wx { display: none; } }   /* "W1 2 3 …" so 18 weeks fit a phone */ .mb b { font: 500 11px var(--mono); color: var(--ink); order: -1; }
 
 /* Tables, picks status, explainer */
 .tbl { overflow-x: auto; }
@@ -1408,7 +1409,7 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
     <div class="calr"><span>2018–25</span><div class="calt"><u style="left:${nom}%"></u><i class="h" style="width:${c / d * 100}%"></i></div><b>${Math.round(c / d * 100)}%</b></div></div>`;
   $("#tb-cal").innerHTML = cal("50%", 50, in50, past.length, L50, LN) + cal("80%", 80, in80, past.length, L80, LN) + `<p class="note2">${past.length} weeks is too few to judge. The 2018–25 row is the ${LN} last games of those seasons.</p>`;
   const avg = past.length ? past.reduce((a, t) => a + t.miss, 0) / past.length : 0, top = Math.max(25, ...past.map(t => t.miss));
-  $("#tb-miss").innerHTML = past.length ? `<div class="misses"><div class="avg" style="bottom:${TYP / top * 100}%"></div>${past.map(t => `<div class="mb"><i class="${t.miss > TYP ? "l" : ""}" style="height:${t.miss / top * 100}%"></i><span>W${t.week}</span><b>${t.miss}</b></div>`).join("")}</div><div class="mleg"><i></i>${TYP} typical miss</div>
+  $("#tb-miss").innerHTML = past.length ? `<div class="misses"><div class="avg" style="bottom:${TYP / top * 100}%"></div>${past.map(t => `<div class="mb"><i class="${t.miss > TYP ? "l" : ""}" style="height:${t.miss / top * 100}%"></i><span><em class="${t === past[0] ? "" : "wx"}">W</em>${t.week}</span><b>${t.miss}</b></div>`).join("")}</div><div class="mleg"><i></i>${TYP} typical miss</div>
     <p class="note2">Points the final total missed our guess by. 2026 average: <b>${avg.toFixed(1)}</b>. About ${TYP} is typical, so the tiebreaker is mostly luck. Enter the guess as late as the pool allows, using the market total at that time.</p>` : "";
   $("#tb-tab").innerHTML = '<thead><tr><th>Week</th><th>Game</th><th class="r">Total</th><th class="r">Guess</th><th class="r">Final</th><th class="r">Miss</th></tr></thead><tbody>' +
     (D.tiebreak || []).map(r => `<tr><td>${r.week}</td><td>${esc(r.away)} @ ${esc(r.home)}</td><td class="r">${r.market_total ?? "—"}</td><td class="r">${r.guess ?? "—"}</td><td class="r">${r.actual ?? "—"}</td><td class="r">${r.miss ?? "—"}</td></tr>`).join("") + "</tbody>";
