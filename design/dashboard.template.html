@@ -200,6 +200,12 @@ button, [role="button"], .chip, .mchip { -webkit-user-select: none; user-select:
 .team span { font: 11px var(--mono); color: #D3D9E3; }
 .team.pick { border: 2px solid var(--amber); box-shadow: 0 0 22px color-mix(in srgb, var(--tp) 45%, transparent); }
 .team.pick b { color: var(--amber); }
+@media (max-width: 520px) {   /* phones: logo beside the code, so a game takes less scrolling */
+  .team { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-content: center; column-gap: 10px; text-align: left; padding: 10px 6px; }
+  .team .logo, .team .logo-alt { grid-row: 1 / 3; width: 52px; height: 52px; margin: 0; align-self: center; }
+  .team b { align-self: end; } .team span { align-self: start; margin-top: 2px; }
+  .at { padding: 0 6px; }
+}
 .logo { display: block; object-fit: contain; }
 .logo-alt { display: grid; place-items: center; border-radius: 8px; background: var(--well); font: 900 18px var(--display); color: var(--ink); }
 .stripe { display: flex; height: 4px; }
