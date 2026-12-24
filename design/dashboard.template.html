@@ -207,6 +207,8 @@ button, [role="button"], .chip, .mchip { -webkit-user-select: none; user-select:
   .at { padding: 0 6px; }
 }
 .logo { display: block; object-fit: contain; }
+/* Logos with no light edge of their own get a sharp 1px keyline (no blur), so navy and green marks show on their own color. */
+img.logo[data-t="LA"], img.logo[data-t="NYJ"], img.logo[data-t="NYG"] { filter: drop-shadow(1px 0 0 rgba(235,240,255,.75)) drop-shadow(-1px 0 0 rgba(235,240,255,.75)) drop-shadow(0 1px 0 rgba(235,240,255,.75)) drop-shadow(0 -1px 0 rgba(235,240,255,.75)); }
 .logo-alt { display: grid; place-items: center; border-radius: 8px; background: var(--well); font: 900 18px var(--display); color: var(--ink); }
 .stripe { display: flex; height: 4px; }
 .stripe i { flex: 1; }
