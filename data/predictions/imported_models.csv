@@ -1343,3 +1343,9 @@ game_id,model_id,pred_home_margin,generated_at,kind,source
 2026_15_NE_KC,ridge_v3,5.95036618996391,2026-12-22T00:36:31Z,live,engine.hawk live run
 2026_15_NE_KC,xgb_v3_huber,7.514322280883789,2026-12-22T00:36:31Z,live,engine.hawk live run
 2026_15_NE_KC,ridge_v3_qb,6.0486437419902295,2026-12-22T05:34:41Z,backfill,engine.hawk walk-forward backfill
+2026_16_HOU_PHI,blend_rx3,-5.365021435583074,2026-12-25T00:36:47Z,live,engine.hawk live run
+2026_16_HOU_PHI,c5,-5.0270681223096645,2026-12-25T00:36:47Z,live,engine.hawk live run
+2026_16_HOU_PHI,ridge_v2,-6.117968513259613,2026-12-25T00:36:47Z,live,engine.hawk live run
+2026_16_HOU_PHI,ridge_v3,-5.902845319438853,2026-12-25T00:36:47Z,live,engine.hawk live run
+2026_16_HOU_PHI,ridge_v3_qb,-4.724783178541193,2026-12-25T00:36:47Z,live,engine.hawk live run
+2026_16_HOU_PHI,xgb_v3_huber,-4.491337776184082,2026-12-25T00:36:47Z,live,engine.hawk live run
