@@ -1,8 +1,8 @@
 # Live record vs the league line
 
-Updated 2026-12-26T21:11:16+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
+Updated 2026-12-27T00:41:17+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
 
-**94-81** (175 graded), win rate 0.537 ± 0.038 (SE). Pending: 1. Ungradable (no league line recorded): 0. Late picks included: 0.
+**94-81** (175 graded), win rate 0.537 ± 0.038 (SE). Pending: 2. Ungradable (no league line recorded): 0. Late picks included: 0.
 
 No skill claim is made: fewer than 256 graded games (pre-registered).
 
@@ -11,7 +11,7 @@ Of these, 9 were picked with no market line (blind fallback to the away team, fl
 Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.81 ± 0.08 (SE) over 175 graded games (111 positive, 57 zero); against the lock-time market the pick used, mean +0.89 over 166 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
 
 By pick class (one per pick): live Pinnacle 73-66; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
-Coverage: 196 scheduled games past lock, 175 final picks recorded, 1 on the default (early) pick, 20 missed. Classes: live Pinnacle 139, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
+Coverage: 197 scheduled games past lock, 176 final picks recorded, 1 on the default (early) pick, 20 missed. Classes: live Pinnacle 140, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
 
 Default picks (the early pick saved before lock, used because the final run made no pick; not in the record above): 1-0. Final and default picks together: 95-81.
 - 2026_16_GB_CHI: GB, league line (home) -3.5, saved 2026-12-22T17:17Z, 19-21 W
