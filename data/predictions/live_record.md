@@ -1,36 +1,36 @@
 # Live record vs the league line
 
-Updated 2026-12-27T17:41:17+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
+Updated 2026-12-27T21:06:14+00:00 by `python -m engine grade`. Every final prediction is graded; nothing is filtered.
 
-**95-82** (177 graded), win rate 0.537 ± 0.037 (SE). Pending: 6. Ungradable (no league line recorded): 0. Late picks included: 0.
+**96-82** (178 graded), win rate 0.539 ± 0.037 (SE). Pending: 7. Ungradable (no league line recorded): 0. Late picks included: 0.
 
 No skill claim is made: fewer than 256 graded games (pre-registered).
 
-Of these, 9 were picked with no market line (blind fallback to the away team, flag NO_MARKET): 6-3. The 168 picks made with a market line: 89-79.
+Of these, 9 were picked with no market line (blind fallback to the away team, flag NO_MARKET): 6-3. The 169 picks made with a market line: 90-79.
 
-Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.82 ± 0.08 (SE) over 177 graded games (113 positive, 57 zero); against the lock-time market the pick used, mean +0.90 over 168 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
+Closing-line value (docs/clv_preregistration.md), in points from the pick's side, positive means the pool line was better than the reference: against the nflverse close, mean +0.82 ± 0.08 (SE) over 178 graded games (114 positive, 57 zero); against the lock-time market the pick used, mean +0.90 over 169 games (equal to the size of the move, since the pick follows it). Descriptive: it does not change any pick or any win-loss grade.
 
-By pick class (one per pick): live Pinnacle 74-67; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
-Coverage: 198 scheduled games past lock, 177 final picks recorded, 1 on the default (early) pick, 20 missed. Classes: live Pinnacle 141, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
+By pick class (one per pick): live Pinnacle 75-67; live median 6-6; stale market (picked more than 15 min before lock) 9-5; blind away fallback 6-3; no usable pool line at pick time 0-1.
+Coverage: 205 scheduled games past lock, 184 final picks recorded, 1 on the default (early) pick, 20 missed. Classes: live Pinnacle 148, live median 12, stale market 14, late 0, blind fallback 9, invalid input 1. Missed games are not graded and are not in the record.
 
-Default picks (the early pick saved before lock, used because the final run made no pick; not in the record above): 1-0. Final and default picks together: 96-82.
+Default picks (the early pick saved before lock, used because the final run made no pick; not in the record above): 1-0. Final and default picks together: 97-82.
 - 2026_16_GB_CHI: GB, league line (home) -3.5, saved 2026-12-22T17:17Z, 19-21 W
 
-Shadow key-number estimator (recorded, not used to pick): 91-77; it disagreed with the live pick 36 times and won 19 of those.
+Shadow key-number estimator (recorded, not used to pick): 92-77; it disagreed with the live pick 36 times and won 19 of those.
 
-Score-projection models (tracked comparisons, not used to pick): proj-players-v3 81-78 (5 excluded: injury statuses not yet published); proj-poisson-v1 86-78.
+Score-projection models (tracked comparisons, not used to pick): proj-players-v3 81-79 (5 excluded: injury statuses not yet published); proj-poisson-v1 86-79.
 
-Hybrid (tracked, docs/hybrid_tracking.md): 91-86; it picked differently from the live pick 34 times: hybrid right 15, live right 19.
+Hybrid (tracked, docs/hybrid_tracking.md): 92-86; it picked differently from the live pick 34 times: hybrid right 15, live right 19.
 
 Market Hawk models (tracked comparisons, never used to pick; pick = home if predicted home margin > -pool spread, graded on the pool line frozen in the Official prediction, else the recorded pool line). Backfill = rerun after the games were played, not a live record. The five were the top five of 17 on 2026 weeks 1-13, so their backfill record is selection-biased; only live rows (written before lock) are a fair test. ridge_v3_qb was added 2026-12-22 (Ridge v3 told the listed starting quarterback) and is not one of the five.
-- Ridge v3 (ridge_v3): all pool-line games 126-103 on 229 (live 18-13, backfill 108-90); on the 177 games the Official pick was graded on 98-79, took the other side 75 times (model right 39, Official right 36).
-- Ridge v2 (ridge_v2): all pool-line games 124-105 on 229 (live 18-13, backfill 106-92); on the 177 games the Official pick was graded on 97-80, took the other side 72 times (model right 37, Official right 35).
-- XGBoost v3 (Huber) (xgb_v3_huber): all pool-line games 123-106 on 229 (live 19-12, backfill 104-94); on the 177 games the Official pick was graded on 98-79, took the other side 83 times (model right 43, Official right 40).
-- Ridge v3 + XGBoost v3 blend (blend_rx3): all pool-line games 122-107 on 229 (live 18-13, backfill 104-94); on the 177 games the Official pick was graded on 96-81, took the other side 69 times (model right 35, Official right 34).
-- Ridge v3 + 3 XGBoost variants (c5): all pool-line games 123-106 on 229 (live 19-12, backfill 104-94); on the 177 games the Official pick was graded on 97-80, took the other side 76 times (model right 39, Official right 37).
-- Ridge v3 + listed starter (ridge_v3_qb): all pool-line games 124-105 on 229 (live 2-3, backfill 122-102); on the 177 games the Official pick was graded on 96-81, took the other side 73 times (model right 37, Official right 36).
+- Ridge v3 (ridge_v3): all pool-line games 126-104 on 230 (live 18-14, backfill 108-90); on the 178 games the Official pick was graded on 98-80, took the other side 76 times (model right 39, Official right 37).
+- Ridge v2 (ridge_v2): all pool-line games 124-106 on 230 (live 18-14, backfill 106-92); on the 178 games the Official pick was graded on 97-81, took the other side 73 times (model right 37, Official right 36).
+- XGBoost v3 (Huber) (xgb_v3_huber): all pool-line games 123-107 on 230 (live 19-13, backfill 104-94); on the 178 games the Official pick was graded on 98-80, took the other side 84 times (model right 43, Official right 41).
+- Ridge v3 + XGBoost v3 blend (blend_rx3): all pool-line games 122-108 on 230 (live 18-14, backfill 104-94); on the 178 games the Official pick was graded on 96-82, took the other side 70 times (model right 35, Official right 35).
+- Ridge v3 + 3 XGBoost variants (c5): all pool-line games 123-107 on 230 (live 19-13, backfill 104-94); on the 178 games the Official pick was graded on 97-81, took the other side 77 times (model right 39, Official right 38).
+- Ridge v3 + listed starter (ridge_v3_qb): all pool-line games 124-106 on 230 (live 2-4, backfill 122-102); on the 178 games the Official pick was graded on 96-82, took the other side 74 times (model right 37, Official right 37).
 
-Grading integrity: each game is graded once. 176 graded on the pool line stored in its prediction at pick time; 1 had no pool line at pick time and use the line recorded afterwards.
+Grading integrity: each game is graded once. 177 graded on the pool line stored in its prediction at pick time; 1 had no pool line at pick time and use the line recorded afterwards.
 
 | Season | Week | Game | Pick | League line (home) | Score (away-home) | Result | Shadow pick |
 |---|---|---|---|---|---|---|---|
@@ -211,3 +211,4 @@ Grading integrity: each game is graded once. 176 graded on the pool line stored 
 | 2026 | 16 | 2026_16_LA_SEA | SEA | -3.5 | 13-20 | W | LA L |
 | 2026 | 16 | 2026_16_CIN_IND | CIN | +7.5 | 41-23 | W | CIN W |
 | 2026 | 16 | 2026_16_WAS_MIN | MIN | -6.5 | 17-10 | L | WAS W |
+| 2026 | 16 | 2026_16_NE_NYJ | NYJ | -1.5 | 0-34 | W | NYJ W |
