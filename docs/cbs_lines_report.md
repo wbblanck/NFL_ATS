@@ -2,7 +2,7 @@
 
 Rules: `docs/cbs_lines_preregistration.md`. Regenerate: `python -m engine cbs-lines`.
 
-Games with a recorded pool line: **240**. A source counts as identified only with ≥ 45 games and a match rate ≥ 90%.
+Games with a recorded pool line: **256**. A source counts as identified only with ≥ 45 games and a match rate ≥ 90%.
 
 ## Q1: which source and time the pool line copies
 
@@ -167,11 +167,24 @@ No market or CBS-page snapshot inside the Tuesday window for this week (captures
 | book:betmgm | 2026-12-22T15:44 | 16 | 16 | 5 | 7 | 4 | 100% |
 | book:sxbet | 2026-12-22T15:44 | 16 | 16 | 5 | 7 | 4 | 100% |
 | cbs_page:FanDuel/SRADAR | 2026-12-22T16:43 | 6 | 6 | 4 | 1 | 1 | 100% |
+| cbs_page:FanDuel/SRADAR | 2026-12-22T19:13 | 6 | 6 | 4 | 1 | 1 | 100% |
 | cbs_page:MGM/SRADAR | 2026-12-22T16:43 | 4 | 4 | 1 | 2 | 1 | 100% |
+| cbs_page:MGM/SRADAR | 2026-12-22T19:13 | 4 | 4 | 0 | 3 | 1 | 100% |
 | book:draftkings | 2026-12-22T15:44 | 16 | 15 | 5 | 6 | 4 | 94% |
-| book:betonline | 2026-12-22T15:44 | 15 | 14 | 5 | 8 | 1 | 93% |
-| book:bovada | 2026-12-22T15:44 | 14 | 12 | 4 | 5 | 3 | 86% |
-| cbs_page:DraftKings/SRADAR | 2026-12-22T16:43 | 6 | 5 | 4 | 0 | 1 | 83% |
+| book:sxbet | 2026-12-22T21:00 | 16 | 15 | 3 | 7 | 5 | 94% |
+
+### 2026-w17: 16 pool lines; Tuesday window 2026-12-29T13:00 to 2026-12-29T22:00 UTC
+
+| Source | Snapshot (UTC) | Games | Matched | Exact | Hook to fav | Hook to dog | Rate |
+|---|---|---|---|---|---|---|---|
+| book:bet365 | 2026-12-29T16:24 | 16 | 16 | 16 | 0 | 0 | 100% |
+| book:hardrock | 2026-12-29T16:24 | 16 | 16 | 7 | 5 | 4 | 100% |
+| book:sxbet | 2026-12-29T16:24 | 16 | 16 | 8 | 4 | 4 | 100% |
+| book:bovada | 2026-12-29T16:24 | 16 | 16 | 6 | 5 | 5 | 100% |
+| consensus:median | 2026-12-29T16:24 | 16 | 16 | 10 | 3 | 3 | 100% |
+| book:betmgm | 2026-12-29T16:24 | 15 | 15 | 8 | 4 | 3 | 100% |
+| book:betonline | 2026-12-29T16:24 | 15 | 15 | 5 | 5 | 5 | 100% |
+| cbs_page:MGM/SRADAR | 2026-12-29T17:13 | 2 | 2 | 0 | 1 | 1 | 100% |
 
 ## Data limits
 
@@ -196,4 +209,4 @@ If the market's whole number is fair, each side covers half of the non-push game
 
 ## Q4: market movement from the pool line to lock
 
-163 games: mean move -0.05, mean absolute move 0.90, moves of 1+ point 45%.
+178 games: mean move -0.07, mean absolute move 0.89, moves of 1+ point 46%.
