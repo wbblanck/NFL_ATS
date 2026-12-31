@@ -21,6 +21,7 @@ w = pd.concat([pd.read_parquet(f"{sys.argv[4]}/{s}.parquet", columns=["game_id",
 
 
 def wind(s):
+    s = s if isinstance(s, str) else ""
     m = re.search(r"wind:?\s*[^0-9]*?(\d+)", s or "", re.I)
     return float(m[1]) if m else (0.0 if re.search("calm", s or "", re.I) else np.nan)
 
