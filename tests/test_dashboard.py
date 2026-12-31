@@ -114,8 +114,8 @@ def test_market_hawk_picks_are_per_game_chips_with_basis_and_result(monkeypatch)
     monkeypatch.setattr(im, "load", lambda rows=None: (kept, []))
     got = D._hawk_picks([_row("g1", ko, "final", home_score=24, away_score=16)])["g1"]
     by = {x[0]: x for x in got}
-    assert by["Ridge v3"] == ["Ridge v3", "AAA", "L", "live"]      # home won by 8 > 3.5, away side loses
-    assert by["Ridge v2"] == ["Ridge v2", "BBB", "W", "live"]
+    assert by["Ridge v3"] == ["Ridge v3", "AAA", "L", "live", "hawk"]      # home won by 8 > 3.5, away side loses
+    assert by["Ridge v2"] == ["Ridge v2", "BBB", "W", "live", "hawk"]
     assert by["C5"][3] == "backfill" and by["Blend"][3] == "late"
     assert "XGB Huber" not in by                                    # no row for that model: no chip
     # not final: no result mark; a push (margin == -line) is not marked
@@ -126,3 +126,14 @@ def test_market_hawk_picks_are_per_game_chips_with_basis_and_result(monkeypatch)
     assert len(d["games"][0]["hk"]) == 4
     monkeypatch.setattr(im, "load", lambda rows=None: (_ for _ in ()).throw(OSError("x")))
     assert D._hawk_picks([_row("g1", ko, "provisional")]) == {}
+
+
+def test_frozen_line_models_are_listed_in_their_own_group():
+    from engine.picks import imported_models as im
+    assert set(D.FROZEN_SHORT) == set(im.FROZEN) and set(D.HAWK_SHORT) == set(im.HAWK)
+    x = {"label": "Fair", "all": {"W": 136, "L": 104}, "live": {"W": 0, "L": 0}, "backfill": {"W": 136, "L": 104}, "official": {"W": 98, "L": 80}}
+    live = {"W": 98, "L": 80, "N": 178, "claim_at": 256, "imported_models": {"fl_fair": x}}
+    d = _payload(D.render([_row("g1", _k(27, 13), "final", home_score=24, away_score=16)], 2026, 3, live, dt.datetime(2026, 9, 27, 12, tzinfo=UTC)))
+    m = [m for m in d["models"] if m.get("group") == "frozen"]
+    assert [(r["label"], r["W"], r["L"], r["tracked"]) for r in m] == [("Fair", 98, 80, True)]
+    assert "all 240 pool-line games 136-104" in m[0]["note"] and "live 0-0" in m[0]["note"]

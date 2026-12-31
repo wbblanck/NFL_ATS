@@ -59,16 +59,16 @@ MODELS = ("official", "hybrid", "v1", "v3", "keynum")
 
 
 def hawk_series() -> list[tuple[str, str]]:
-    """The tracked Market Hawk models as chart series ('hk_<model_id>'), appended after the house series."""
-    from engine.picks.imported_models import MODELS as HAWK
-    return [(f"hk_{m}", f"{lab} (Market Hawk)") for m, lab in HAWK.items()]
+    """The tracked Market Hawk and frozen-line models as chart series ('hk_<model_id>'), appended after the house series."""
+    from engine.picks.imported_models import FROZEN, HAWK
+    return [(f"hk_{m}", f"{lab} (Market Hawk)") for m, lab in HAWK.items()] + [(f"hk_{m}", lab) for m, lab in FROZEN.items()]
 
 
 def build(sched: pl.DataFrame, season: int, live_rows: list[dict], hawk: dict | None = None) -> dict:
     """{'games': [{id, label, week, kind, d: {series: +1/-1}, bt: [series], how: {series: why}}], 'cum': {series: [..]},
     'band': [..], 'verdict': str}
-    hawk: {game_id: {model_id: [basis, 'W'|'L']}} from imported_models.per_game (comparison only). When given, the five
-    Market Hawk models are extra series 'hk_<model_id>' on every game they have a graded prediction for; one that was rerun
+    hawk: {game_id: {model_id: [basis, 'W'|'L']}} from imported_models.per_game (comparison only). When given, the
+    Market Hawk and frozen-line models are extra series 'hk_<model_id>' on every game they have a graded prediction for; one that was rerun
     after the games is listed in the game's 'bt'. They never touch the verdict."""
     lines = {r["game_id"]: r for r in league_lines.load()}
     preds = {p["game_id"]: p for p in store.read_rows(final.predictions_path()) if not p.get("supersedes")}

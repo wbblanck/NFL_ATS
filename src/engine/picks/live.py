@@ -302,17 +302,25 @@ def _default_note(s) -> str:
 
 
 def _imported_note(s) -> str:
-    """Market Hawk comparison models (docs/imported_models_tracking.md), each record stated in full."""
+    """Market Hawk and frozen-line comparison models, each record stated in full (docs/imported_models_tracking.md, docs/frozen_line_tracking.md)."""
+    from engine.picks.imported_models import FROZEN
     im = s.get("imported_models") or {}
     shown = {m: x for m, x in im.items() if x["all"]["W"] + x["all"]["L"] or x["late"]}
     out = []
-    if shown:
+    hawk, frozen = ({m: x for m, x in shown.items() if (m in FROZEN) == want} for want in (False, True))
+    if hawk:
         out.append("\nMarket Hawk models (tracked comparisons, never used to pick; pick = home if predicted home margin > -pool "
                    "spread, graded on the pool line frozen in the Official prediction, else the recorded pool line). "
                    "Backfill = rerun after the games were played, not a live record. The five were the top five of 17 on "
                    "2026 weeks 1-13, so their backfill record is selection-biased; only live rows (written before lock) are a fair test. "
                    "ridge_v3_qb was added 2026-12-22 (Ridge v3 told the listed starting quarterback) and is not one of the five.")
-        for m, x in shown.items():
+    frozen_head = ("\nFrozen-line models (tracked comparisons, never used to pick; built 2026-12-31 for the Tuesday pool line, added because each won over "
+                   "55% of 1,515 backtest games). They were chosen after weeks 1-16 were played, so those weeks (backfill) flatter them; only live rows "
+                   "(written before lock) are a fair test. None was shown to beat following the line move.")
+    for head, group in ((None, hawk), (frozen_head, frozen)):
+        if head and group:
+            out.append(head)
+        for m, x in group.items():
             f = lambda d: f"{d['W']}-{d['L']}"
             o = x["official"]
             out.append(f"- {x['label']} ({m}): all pool-line games {f(x['all'])} on {x['all']['W'] + x['all']['L']} "
@@ -320,7 +328,7 @@ def _imported_note(s) -> str:
                        f"graded on {f(o)}, took the other side {o['differ']} times (model right {o['model_only']}, Official right "
                        f"{o['official_only']})" + (f"; {x['late']} rows labelled live but written after lock, not graded" if x["late"] else "") + ".")
     if s.get("imported_models_issues"):
-        out.append("**MARKET HAWK FILE PROBLEMS** (rows skipped or ignored): " + " | ".join(s["imported_models_issues"]))
+        out.append("**COMPARISON MODEL FILE PROBLEMS** (rows skipped or ignored): " + " | ".join(s["imported_models_issues"]))
     return "\n".join(out)
 
 

@@ -28,7 +28,7 @@ import pandas as pd
 from engine.hawk import forecasts
 from engine.hawk import games as G
 from engine.hawk import panels, starters
-from engine.hawk.live import run_live
+from engine.hawk.live import STRENGTH, run_live
 from engine.picks import imported_models as im
 
 LOCK_LEAD = dt.timedelta(minutes=15)       # kickoff - 15 min, the pool's lock
@@ -39,11 +39,11 @@ def lock_of(kickoff) -> pd.Timestamp:
 
 
 def covered(rows: list[dict]) -> set[str]:
-    """Game ids that already have a row for every one of the five models (any kind): nothing more to write for them."""
+    """Game ids that already have a row for every Market Hawk model (any kind): nothing more to write for them."""
     seen: dict[str, set] = {}
     for r in rows:
         seen.setdefault((r.get("game_id") or "").strip(), set()).add((r.get("model_id") or "").strip())
-    return {g for g, m in seen.items() if set(im.MODELS) <= m}
+    return {g for g, m in seen.items() if set(im.HAWK) <= m}
 
 
 def due(games: pd.DataFrame, now: dt.datetime, window_minutes: float, done: set[str]) -> pd.DataFrame:
@@ -81,6 +81,18 @@ def _retry(fn, until: pd.Timestamp, what: str, now=_utcnow, sleep=time.sleep, pa
             if pd.Timestamp(now()) + pd.Timedelta(seconds=pause) >= until:
                 raise SystemExit(f"{what} failed before the give-up time; no rows written") from e
             sleep(pause)
+
+
+def _save_strength(src: Path, lock: dict) -> None:
+    """Append the team-strength numbers of the due games for the frozen-line models (engine.frozenline.run). Never raises."""
+    try:
+        from engine.frozenline import run as fl
+        have = {r["game_id"] for r in im.store.read_rows(fl.inputs_path())}
+        rows = [r for r in (im.store.read_rows(src) if src.exists() else [])
+                if r["game_id"] in lock and r["game_id"] not in have and pd.Timestamp(r["generated_at"]) < lock[r["game_id"]]]
+        print("team strength rows:", im.store.append_rows(fl.inputs_path(), fl.INPUT_FIELDS, rows))
+    except Exception as e:                                      # noqa: BLE001
+        print(f"team strength rows not saved: {e!r}", file=sys.stderr)
 
 
 def run(window_minutes: float, lead_minutes: float, give_up_minutes: float, work: Path, dry_run: bool,
@@ -137,6 +149,8 @@ def run(window_minutes: float, lead_minutes: float, give_up_minutes: float, work
         out_path = work / f"hawk_lockrun_w{int(week):02d}.csv"
         out.to_csv(out_path, index=False)
         written.append((out_path, len(out)))
+        if not dry_run:
+            _save_strength(work / STRENGTH, lock)
     total = sum(n for _, n in written)
     print(f"{total} live rows ready ({', '.join(f'{p.name}: {n}' for p, n in written)}); "
           f"{(first - pd.Timestamp(now())).total_seconds() / 60:.0f} min before the earliest lock", flush=True)

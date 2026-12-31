@@ -63,11 +63,13 @@ def slots_for(kickoffs: dict[str, dt.datetime]) -> tuple[dict[str, int], list[di
 
 
 HAWK_SHORT = {"ridge_v3": "Ridge v3", "ridge_v2": "Ridge v2", "xgb_v3_huber": "XGB Huber", "blend_rx3": "Blend", "c5": "C5", "ridge_v3_qb": "R3+QB"}
+FROZEN_SHORT = {"fl_path": "Path", "fl_fair": "Fair", "fl_logit": "Logit", "fl_fair_c": "Fair+C", "fl_tabpfn": "TabPFN"}   # docs/frozen_line_tracking.md
+TRACKED_SHORT = {**HAWK_SHORT, **FROZEN_SHORT}
 
 
 def _hawk_picks(rows: list[dict]) -> dict[str, list]:
-    """game_id -> [[short label, picked team, 'W'/'L'/None, basis]] for the tracked Market Hawk models
-    (docs/imported_models_tracking.md). Comparison only; a problem here must never block the page.
+    """game_id -> [[short label, picked team, 'W'/'L'/None, basis, 'hawk'|'frozen']] for the tracked Market Hawk and
+    frozen-line models (docs/imported_models_tracking.md, docs/frozen_line_tracking.md). Comparison only; a problem here must never block the page.
     basis: live (written before lock), backfill (rerun after the games) or late (labelled live but at/after lock)."""
     from engine.picks import imported_models as im
     try:
@@ -83,7 +85,7 @@ def _hawk_picks(rows: list[dict]) -> dict[str, list]:
         lock = dt.datetime.fromisoformat(r["kickoff_utc"]) - dt.timedelta(minutes=15)
         done = r.get("home_score") not in (None, "") and r.get("away_score") not in (None, "")
         margin = float(r["home_score"]) - float(r["away_score"]) if done else None
-        for mid, short in HAWK_SHORT.items():
+        for mid, short in TRACKED_SHORT.items():
             k = kept.get((r["game_id"], mid))
             if not k:
                 continue
@@ -91,7 +93,8 @@ def _hawk_picks(rows: list[dict]) -> dict[str, list]:
             res = None
             if margin is not None and margin != -line:        # a push is not marked
                 res = "W" if (margin > -line) == home else "L"
-            out.setdefault(r["game_id"], []).append([short, r["home"] if home else r["away"], res, im._basis(k, lock)])
+            out.setdefault(r["game_id"], []).append([short, r["home"] if home else r["away"], res, im._basis(k, lock),
+                                                     "frozen" if mid in FROZEN_SHORT else "hawk"])
     return out
 
 
@@ -178,6 +181,13 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
                        "tracked": True})
     for mid, x in (live.get("imported_models") or {}).items():          # Market Hawk comparisons (docs/imported_models_tracking.md)
         o, a = x["official"], x["all"]
+        if mid in FROZEN_SHORT:
+            if o["W"] + o["L"]:
+                models.append({"label": x["label"], "W": o["W"], "L": o["L"], "tracked": True, "group": "frozen",
+                               "note": f"same {o['W'] + o['L']} games as the Official pick; all {a['W'] + a['L']} pool-line games "
+                                       f"{a['W']}-{a['L']} (live {x['live']['W']}-{x['live']['L']}, rest backtest, "
+                                       f"chosen after seeing weeks 1-16)"})
+            continue
         if o["W"] + o["L"]:
             models.append({"label": f"{x['label']} (Market Hawk, tracked)", "W": o["W"], "L": o["L"], "tracked": True, "group": "hawk",
                            "note": f"same {o['W'] + o['L']} games as the Official pick; all {a['W'] + a['L']} pool-line games "
@@ -188,7 +198,7 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
         from engine.picks.coverage import summary_line
         curve = {**curve, "verdict": (curve.get("verdict", "") + " " + summary_line(live["coverage"])).strip()}
     from engine.picks.season import MODELS as _SM
-    data = json.dumps({"flips": flips or {}, "slate": slate or {}, "loss_review": loss_review or {}, "tiebreak": tiebreak or [], "curve": curve or {}, "epa": epa or {}, "credits": credits, "season_tab": season_table or [], "season_models": _SM, "hawk_models": [[m, HAWK_SHORT[m]] for m in HAWK_SHORT], "games": games, "slots": slots, "details": details or {}, "season": season, "week": week, "record": rec, "models": models,
+    data = json.dumps({"flips": flips or {}, "slate": slate or {}, "loss_review": loss_review or {}, "tiebreak": tiebreak or [], "curve": curve or {}, "epa": epa or {}, "credits": credits, "season_tab": season_table or [], "season_models": _SM, "hawk_models": [[m, s, "frozen" if m in FROZEN_SHORT else "hawk"] for m, s in TRACKED_SHORT.items()], "games": games, "slots": slots, "details": details or {}, "season": season, "week": week, "record": rec, "models": models,
                        "graded": live.get("N", 0), "claim_at": live.get("claim_at", 256),
                        "next_lock": None if nxt is None else {"at": _clock(nxt[0]), "game": nxt[1]},
                        "due": [{"iso": a.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "at": _clock(a), "game": g}
