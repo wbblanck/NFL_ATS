@@ -16,8 +16,8 @@ Ridge v2 on the games the rule would switch. Every record is a backtest.
 
 | Seasons | Line used | Ridge's record | Role |
 |---|---|---|---|
-| 2007-2016 | bet365 / SBRO opening line | 64-45 / 63-40 | where the pattern was found |
-| 2017-2021 | bet365 / SBRO opening line | 33-23 / 31-21 | first check, one of three patterns taken there |
+| 2007-2016 | AusSportsBetting / SBRO opening line | 64-45 / 63-40 | where the pattern was found |
+| 2017-2021 | AusSportsBetting / SBRO opening line | 33-23 / 31-21 | first check, one of three patterns taken there |
 | 2022-2024 | bet365 opening line | 20-12 | final check, all games |
 | 2026 through week 16 | pool line | 7-8 | this season, all games |
 | **2022-2026 together** | | **27-20 (57%)** | p = 0.19 |

@@ -21,7 +21,7 @@ the line of the game it is picking. A second version adds the quarterback change
 | 2010-2021, 3,088 games (used to build it) | Ridge v2 | Version C |
 |---|---|---|
 | Average miss, points | 10.520 | 10.402 |
-| Against the bet365 opening line | 1529-1482 (50.8%) | 1540-1471 (51.1%) |
+| Against the AusSportsBetting opening line | 1529-1482 (50.8%) | 1540-1471 (51.1%) |
 
 ## The one final test
 
@@ -43,8 +43,8 @@ The rules and code were saved before the test (commit 2746f4d) and it was run on
 ## Where the experts changed their minds
 
 - **Football analyst** withdrew a quarterback betting angle (836-724) after the statistician showed it depended on one source of opening
-  lines. On bet365 lines it was 822-750.
-- **Mathematician** withdrew a 54.0% record for version C (51.1% on bet365 lines) and a rule for blending Ridge with the market.
+  lines. On the other source (AusSportsBetting) it was 822-750.
+- **Mathematician** withdrew a 54.0% record for version C (51.1% on AusSportsBetting lines) and a rule for blending Ridge with the market.
 - **Statistician** had reported no weak spot, then accepted the quarterback-change one.
 
 ## What did not help
@@ -60,6 +60,7 @@ pick already follows this rule.
 
 ## Limits
 
+- The AusSportsBetting file takes its lines from Pinnacle for 2014 to early 2018 and bet365 from late 2018 to early 2025. The book before 2014 is not known here.
 - About 170 versions were tried on 2010-2021, so gains there are flattered.
 - 2022-2024 was not fully fresh: Will's other projects had already tested ratings from past closing lines and quarterback terms on data that
   includes those seasons. Those tests also found small, unproven gains.
