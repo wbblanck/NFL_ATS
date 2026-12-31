@@ -1,7 +1,0 @@
-skipped games: {2022: 78, 2023: 29, 2024: 5, 2026: 112} still without wind: 0
-Ridge v2 earlier runs : 19-11, one-sided p 0.100 | 2022: 4-3, 2023: 5-1, 2024: 9-3, 2026: 1-4
-Ridge v2 skipped games: 8-9, one-sided p 0.685 | 2022: 1-4, 2023: 1-1, 2026: 6-4
-Ridge v2 all          : 27-20, one-sided p 0.191 | 2022: 5-7, 2023: 6-2, 2024: 9-3, 2026: 7-8
-Ridge v3 earlier runs : 17-9, one-sided p 0.084 | 2022: 2-2, 2023: 5-0, 2024: 9-3, 2026: 1-4
-Ridge v3 skipped games: 7-7, one-sided p 0.605 | 2022: 1-4, 2023: 1-1, 2026: 5-2
-Ridge v3 all          : 24-16, one-sided p 0.134 | 2022: 3-6, 2023: 6-1, 2024: 9-3, 2026: 6-6
