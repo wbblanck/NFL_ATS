@@ -3,7 +3,7 @@
     python scripts/ridge_lab/build.py <last season> <out.parquet>
 
 One row per finished game up to <last season>, every ridge_v3 input computed as of kickoff - 24 h, plus the result, the
-nflverse close and the opening line (SBRO to 2021, bet365 2022-2024). Spreads are home spreads (negative = home favored).
+nflverse close and the opening line (SBRO to 2021, bet365 2022-2024, pool line 2026). Spreads are home spreads (negative = home favored).
 2025 is never read."""
 import sys
 
@@ -36,6 +36,11 @@ def main(last: int, out: str) -> None:
     b = gap2022.match(gap2022.load_xlsx(), reg.filter(pl.col("season").is_between(2022, 2024))).select("game_id", "b_open")
     ln = df.join(b, on="game_id", how="left").filter(pl.col("season") <= last).to_pandas()
     ln["open"] = np.where(ln.season <= 2021, ln.open, ln.b_open).astype(float)
+    if last >= 2026:                              # 2026: the real pool line
+        from engine.data import league_lines
+        pool = {r["game_id"]: float(r["spread"]) for r in league_lines.load()}
+        ln["open"] = np.where(ln.season == 2026, ln.game_id.map(pool), ln.open).astype(float)
+    ln = ln[ln.season != 2025]
     d = d.merge(ln[["game_id", "close", "open", "total"]], on="game_id", how="left")
     d.to_parquet(out)
     print(d.shape, d.season.min(), d.season.max(), "open lines", int(d.open.notna().sum()))
