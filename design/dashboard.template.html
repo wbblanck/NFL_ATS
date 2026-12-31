@@ -676,7 +676,7 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
   </section>
 
   <section id="season" aria-label="Season">
-    <div class="head"><h2>Season drive</h2><span class="k">Net wins (covers − misses), live games and two backtest weeks</span></div>
+    <div class="head"><h2>Season drive</h2><span class="k">Net wins (covers − misses) over every finished game, backtests included · faded = backtest or rerun</span></div>
     <div class="split">
       <div class="pane">
         <div class="mini-h"><span class="k">Cumulative net wins by game</span><span class="k" id="curvelast"></span></div>
@@ -706,7 +706,7 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
   </section>
 
   <section id="models" aria-label="Model standings">
-    <div class="head"><h2>Model standings</h2><span class="k">Live games, with the week 6 backtest where a model had no pick · only the official pick counts</span></div>
+    <div class="head"><h2>Model standings</h2><span class="k">Live games only (Market Hawk rows include reruns) · only the official pick counts</span></div>
     <div class="pane"><div class="tally" id="standings" role="table" aria-label="Model records"></div></div>
   </section>
 
@@ -738,7 +738,7 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
     <p><b>Hybrid and Key-number</b> are variants of the same move rule. They are followed for comparison only, listed below the contenders, and off by default on the season path.</p>
     <p><b>Hybrid (tracked)</b> keeps the pick when the market moved 1+ point off the pool line and uses the team-only projection when it moved ½ point or not at all. It is followed for comparison only and never makes the pick.</p>
     <p><b>Key-number (tracked)</b> reads the same market move but weights how often games land on 3, 7 and other common margins. It needs a market line, so it has no pick when there is none. It is followed for comparison only and never makes the pick.</p>
-    <p><b>The season path</b> counts covers minus misses. Its first two weeks are backtest replays; the chips quote live games only.</p>
+    <p><b>The season path</b> counts covers minus misses over every finished game. Faded stretches are backtests or reruns, not picks made before lock; each button shows where its line ends.</p>
   </details>
 
   <footer>
@@ -1113,17 +1113,17 @@ setLive(liveData);
   if (!on || !on.length) on = ["official", "v1", "v3", "underdog"].filter(k => S.some(s => s[0] === k));   // Hybrid and Key-number: tracked variants, off until chosen
   let ghosts = false, armed = !REDUCED;   // armed: lines wait, unrevealed, for the cascade to reach them
   const fin = k => c.cum[k][n - 1], sg = v => v > 0 ? "+" + v : v < 0 ? "−" + (-v) : "0";
-  // The path starts with the two backtest weeks (replays, not picked live); chips and notes quote live games only so they match the tally.
-  const liveIdx = c.games.map((g, i) => g.kind === "backtest" ? -1 : i).filter(i => i >= 0), nLive = liveIdx.length, nBt = n - nLive;
-  const liveNetOf = k => isHk(k) ? c.games.reduce((a, g) => a + ((g.d || {})[k] || 0), 0) : c.games.reduce((a, g) => a + (g.kind === "backtest" ? 0 : ((g.d || {})[k] || 0)), 0);
-  // Market Hawk records: rerun games (picked after the fact) and live games (written before lock) counted apart.
-  const hkCnt = k => { const o = { rw: 0, rl: 0, lw: 0, ll: 0 }; c.games.forEach(g => { const r = (g.d || {})[k]; if (!r) return; const live = g.hb === "live"; o[(live ? "l" : "r") + (r > 0 ? "w" : "l")]++; }); return o; };
-  // Live W-L and games graded per series: a model that made no pick on a game (no market line, no injury report) has fewer games.
-  const liveCnt = k => { const f = k === "underdog" ? "favorite" : k; let w = 0, l = 0; c.games.forEach(g => { if (g.kind === "backtest") return; const r = (g.d || {})[f]; if (r > 0) w++; else if (r < 0) l++; }); return k === "underdog" ? [l, w] : [w, l]; };
-  const fillCnt = k => { let w = 0, l = 0; c.games.forEach(g => { if (g.kind === "backtest" || !(g.bt || []).includes(k)) return; const r = (g.d || {})[k]; if (r > 0) w++; else if (r < 0) l++; }); return [w, l]; };
-  const liveWL = k => { if (isHk(k)) { const h = hkCnt(k); return `Rerun after the games: ${h.rw}-${h.rl}. Live (written before lock): ${h.lw}-${h.ll}. Total ${h.rw + h.lw}-${h.rl + h.ll}.`; } const [w, l] = liveCnt(k), [fw, fl] = k === "underdog" ? [0, 0] : fillCnt(k);
-    return fw + fl ? `${w - fw}-${l - fl} live + ${fw}-${fl} week 6 backtest = ${w}-${l} over ${w + l} of ${nLive} games` : `Live: ${w}-${l} over ${w + l} of ${nLive} games`; };
-  const lnet = k => k === "underdog" ? -liveNetOf("favorite") : liveNetOf(k);
+  // Every series covers the same games. A game's 'bt' lists the series that were not picked live (backtest, or a Market Hawk
+  // rerun); chips show the line's end, and their hover text splits it into live and not live.
+  const isBt = (g, k) => (g.bt || []).includes(k);
+  const isRule = k => k === "favorite" || k === "home" || k === "underdog";   // no-skill rules, not picks
+  const cnt = k => { const f = k === "underdog" ? "favorite" : k, o = { lw: 0, ll: 0, bw: 0, bl: 0 };
+    c.games.forEach(g => { let r = (g.d || {})[f]; if (!r) return; if (k === "underdog") r = -r; o[(isBt(g, f) ? "b" : "l") + (r > 0 ? "w" : "l")]++; }); return o; };
+  const total = k => { const o = cnt(k); return o.lw + o.ll + o.bw + o.bl; };
+  const recText = k => { const o = cnt(k), all = `${o.lw + o.bw}-${o.ll + o.bl} over ${total(k)} of ${n} games`;
+    return isRule(k) ? `${all}.` : `Live (picked before lock): ${o.lw}-${o.ll}. ${isHk(k) ? "Rerun after the games" : "Backtest"}: ${o.bw}-${o.bl}. Total ${all}.`; };
+  // The verdict counts official picks made at lock only, never a backtest.
+  const offLive = cnt("official"), nLive = offLive.lw + offLive.ll, liveNet = offLive.lw - offLive.ll, nBt = n - nLive;
   const sw = (col, d, w) => `<svg viewBox="0 0 22 6" aria-hidden="true"><line x1="0" x2="22" y1="3" y2="3" stroke="${col}" stroke-width="${Math.max(2, w)}"${d ? ` stroke-dasharray="${d}"` : ""}/></svg>`;
   const GN = 200, rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   let GH = null; const ghostPaths = () => { if (GH) return GH; const r = rng(2026); GH = Array.from({ length: GN }, () => { let s = 0; return Array.from({ length: n }, () => (s += r() < .5 ? -1 : 1)); }); return GH; };
@@ -1132,7 +1132,7 @@ setLive(liveData);
   const X = i => m.l + i / (n - 1) * (Wd - m.l - m.r);
   let lim = 10, Y = v => 0;
   function keys() {
-    $("#curve-key").innerHTML = S.map(([k, l, col, d, w]) => `<button class="mchip" data-k="${k}" aria-pressed="${on.includes(k)}">${sw(col, d, w)}${esc(l)} <b title="${liveWL(k)}">${sg(lnet(k))}</b></button>`).join("")
+    $("#curve-key").innerHTML = S.map(([k, l, col, d, w]) => `<button class="mchip" data-k="${k}" aria-pressed="${on.includes(k)}">${sw(col, d, w)}${esc(l)} <b title="${recText(k)}">${sg(fin(k))}</b></button>`).join("")
       + `<button class="mchip sim" id="ghost-tog" aria-pressed="${ghosts}">200 coin-flip ghosts</button>`
       + `<button class="mlink" data-all="1">All</button><button class="mlink" data-all="0">Just official</button>`;
     $("#curve-key").querySelectorAll(".mchip[data-k]").forEach(b => b.onclick = () => {
@@ -1170,18 +1170,20 @@ setLive(liveData);
     o += [-lim, 0, lim].map(v => `<text x="${m.l - 6}" y="${Y(v) + 3}" fill="#8993A3" font-size="10.5" font-family="IBM Plex Mono" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`).join("");
     o += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/>`;
     if (ghosts) o += `<g clip-path="url(#rv-ghosts)">${ghostPaths().map(q => `<polyline points="${pts(q)}" fill="none" stroke="rgba(180,200,255,.07)" stroke-width="1"/>`).join("")}</g>`;
-    const hkLive = c.games.findIndex(g => g.hb === "live");   // first game with a live Market Hawk pick; before it the lines are reruns
+    // Each game's step is bright only if that series picked it live; backtest and rerun steps stay faded (Market Hawk
+    // reruns dashed as well).
     for (const [k, l, col, d, w] of vis.slice().reverse()) {
-      if (isHk(k)) {   // dashed while the picks were rerun after the games, solid from the first live pick
-        const a = c.cum[k], from = hkLive < 0 ? n : Math.max(0, hkLive - 1);
-        o += `<g clip-path="url(#rv-${k})"><polyline points="${pts(a)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-dasharray="4 3" opacity="${hkLive < 0 ? 1 : .55}"/>`
-          + (hkLive < 0 ? "" : `<polyline points="${a.slice(from).map((v, j) => `${X(from + j).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${w + .4}" stroke-linejoin="round"/>`) + `</g>`;
-      } else o += `<g clip-path="url(#rv-${k})"><polyline points="${pts(c.cum[k])}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"${d ? ` stroke-dasharray="${d}"` : ""}/></g>`;
+      const a = c.cum[k], f = k === "underdog" ? "favorite" : k, faded = c.games.some(g => isBt(g, f));
+      const at = i => `${X(i).toFixed(1)},${Y(a[i]).toFixed(1)}`, base = isHk(k) ? "4 3" : d;
+      let bright = "";
+      if (faded) c.games.forEach((g, i) => { if (!isBt(g, f)) bright += i && !isBt(c.games[i - 1], f) ? ` L${at(i)}` : ` M${at(Math.max(0, i - 1))} L${at(i)}`; });
+      o += `<g clip-path="url(#rv-${k})"><polyline points="${pts(a)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"${base ? ` stroke-dasharray="${base}"` : ""}${faded ? ' opacity=".4"' : ""}/>`
+        + (bright ? `<path d="${bright.trim()}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"${d ? ` stroke-dasharray="${d}"` : ""}/>` : "") + `</g>`;
     }
     if (on.includes("official")) o += `<g clip-path="url(#rv-official)"><circle cx="${X(n - 1)}" cy="${Y(fin("official"))}" r="4" fill="#FFB020"/>${CASCADE.newCount ? `<circle class="endpulse" cx="${X(n - 1)}" cy="${Y(fin("official"))}" r="4" fill="none" stroke="#FFB020" stroke-width="2"/>` : ""}</g>`;
     o += `<line id="cx" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.35)" hidden/>`;
     $("#curve").innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" role="img" tabindex="0" aria-label="Cumulative net wins by game for the selected models, against a coin-flip luck band">${o}</svg><div class="tip" id="ctip" hidden></div>`;
-    $("#curvelast").textContent = `official ${sg(lnet("official"))} live · ${sg(fin("official"))} with backtest`;
+    $("#curvelast").textContent = `official ${sg(liveNet)} live · ${sg(fin("official"))} with backtest`;
     wireTip(vis);
   }
   function wireTip(vis) {
@@ -1189,7 +1191,7 @@ setLive(liveData);
     const show = i => {
       const gm = c.games[i], px = X(i), pxp = px / Wd * svg.getBoundingClientRect().width;
       cx.removeAttribute("hidden"); cx.setAttribute("x1", px); cx.setAttribute("x2", px);
-      tip.innerHTML = `<b>W${gm.week} · ${esc(gm.label)}</b>` + vis.map(([k, l, col]) => `<div class="tr2"><span><i style="background:${col}"></i>${esc(l)}${(gm.bt || []).includes(k) ? " (backtest)" : isHk(k) && gm.hb === "backfill" ? " (rerun)" : ""}</span><b style="display:inline;margin:0">${sg(c.cum[k][i])}</b></div>`).join("");
+      tip.innerHTML = `<b>W${gm.week} · ${esc(gm.label)}</b>` + vis.map(([k, l, col]) => `<div class="tr2"><span><i style="background:${col}"></i>${esc(l)}${isBt(gm, k) ? ` (${(gm.how || {})[k] || (isHk(k) ? "rerun" : "backtest")})` : ""}</span><b style="display:inline;margin:0">${sg(c.cum[k][i])}</b></div>`).join("");
       tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(svg.getBoundingClientRect().width - tw, pxp - tw / 2)) + "px";
     };
     const hide = () => { tip.hidden = true; cx.setAttribute("hidden", ""); };
@@ -1214,21 +1216,23 @@ setLive(liveData);
   if (window.ResizeObserver) { let w0 = Wd; new ResizeObserver(es => { const w = Math.floor(es[0].contentRect.width); if (w >= 300 && Math.abs(w - w0) > 8) { w0 = w; draw(); } }).observe($("#curve")); }
   CASCADE.line = delay => { armed = false; startReveal(on.slice(), delay, 1300); };
   const bandOf = m => Math.round(1.96 * Math.sqrt(m));
-  $("#verdict").textContent = `Live games only (${nLive}): official ${sg(lnet("official"))} net wins; a coin-flipper would land within ±${bandOf(nLive)} about 95% of the time, so it is too early to tell skill from luck. The chart also includes ${nBt} backtest games (weeks 1–2 replays and missed locks): ${sg(fin("official"))} over all ${n}.`;
-  const short = S.map(s => s[0]).filter(k => k !== "underdog" && !isHk(k) && liveCnt(k).reduce((a, b) => a + b, 0) < nLive);
-  const filled = S.map(s => s[0]).filter(k => k !== "underdog" && !isHk(k) && fillCnt(k).reduce((a, b) => a + b, 0));
-  $("#games-note").textContent = (filled.length ? "Week 6 backtest fills games a model had no live pick for (no market line at lock): " + filled.map(k => { const [w, l] = fillCnt(k); return `${S.find(s => s[0] === k)[1]} ${w}–${l}`; }).join(", ") + ". Hypothetical, counted in the chips and lines but not in the record. " : "")
-    + (short.length ? "Games graded (of " + nLive + "): " + short.map(k => `${S.find(s => s[0] === k)[1]} ${liveCnt(k).reduce((a, b) => a + b, 0)}`).join(", ") + ". Those models made no pick on the rest, so net wins are over fewer games." : "");
-  if (c.cum.underdog) { const u = lnet("underdog"), inb = Math.abs(u) <= bandOf(nLive);
-    $("#baseline-note").textContent = `Chip numbers are live net wins${filled.length ? ", with the week 6 backtest where a model had no pick" : ""}. Always the underdog is ${sg(u)} to the official ${sg(lnet("official"))} over the same ${nLive} live games, ${inb ? "inside" : "outside"} the ±${bandOf(nLive)} coin-flip band. It is a no-skill rule, so a lead like this over a few dozen games is luck-sized, not a better strategy.`; }
-  if (S.some(x => isHk(x[0]))) $("#baseline-note").textContent += " Market Hawk (MH) models are tracked for comparison only and never make the pick. Their chips count every game they have a graded pick on, including reruns made after the games (dashed lines, chosen as the best 5 of 17 on weeks 1–13, so that part flatters them; R3+QB was added later: Ridge v3 given the listed starting quarterback); hover a chip for the rerun and live split. Only the solid part of each line is live.";
+  $("#verdict").textContent = `Live games only (${nLive}): official ${sg(liveNet)} net wins; a coin-flipper would land within ±${bandOf(nLive)} about 95% of the time, so it is too early to tell skill from luck. The chart adds ${nBt} backtest games for the official pick (weeks 1–2 and games with no final pick): ${sg(fin("official"))} over all ${n}.`;
+  const picked = S.map(s => s[0]).filter(k => !isRule(k));
+  const short = picked.filter(k => total(k) < n);
+  $("#games-note").textContent = (short.length ? "" : "Every line covers all " + n + " finished games. ") + "Games a model did not pick live are filled by a backtest (Market Hawk: a rerun), made after the games using information from before kickoff: "
+    + picked.map(k => `${S.find(s => s[0] === k)[1]} ${cnt(k).bw}–${cnt(k).bl}`).join(", ") + ". These count on this chart and in Season by week, not in the model standings or the live record. The official fills include one early default pick, and the week 1–2 replays used the closing line."
+    + (short.length ? " Not filled yet: " + short.map(k => `${S.find(s => s[0] === k)[1]} ${n - total(k)} games`).join(", ") + "." : "");
+  if (c.cum.underdog) { const u = fin("underdog"), inb = Math.abs(u) <= bandOf(n);
+    $("#baseline-note").textContent = `Each button shows where its line ends, over all ${n} games; hover it for the record split into live and backtest. Always the underdog is ${sg(u)} to the official ${sg(fin("official"))}, ${inb ? "inside" : "outside"} the ±${bandOf(n)} coin-flip band. It is a no-skill rule, so a gap like this is luck-sized, not a better strategy.`; }
+  if (S.some(x => isHk(x[0]))) $("#baseline-note").textContent += " Market Hawk (MH) models are tracked for comparison only and never make the pick. Most of their games are reruns made after the fact (faded and dashed; the first five were chosen as the best 5 of 17 on weeks 1–13, so that part flatters them; R3+QB was added later: Ridge v3 given the listed starting quarterback). Only the bright parts were picked before lock.";
 })();
 
 /* Weeks: one dot per graded game, in game order. New results since your last visit start gray and pop in. */
 (function () {
   const c = D.curve, by = new Map(), liveWk = new Set(((c && c.games) || []).filter(g => g.kind !== "backtest").map(g => g.week));
-  const WT = D.season_tab.filter(w => w.kind === "live" || (w.kind === "backtest" && !liveWk.has(w.week)));   // week 6 backtest and fill rows are not official weeks
-  ((c && c.games) || []).forEach(g => { if (g.kind === "backtest" && liveWk.has(g.week)) return; if (!by.has(g.week)) by.set(g.week, { kind: g.kind, items: [] }); by.get(g.week).items.push({ id: g.id, r: (g.d || {}).official }); });
+  const WT = D.season_tab.filter(w => w.kind === "live" || (w.kind === "backtest" && !liveWk.has(w.week)));   // fill rows are not official weeks
+  // Live weeks show live official picks only; weeks 1–2 show their backtest.
+  ((c && c.games) || []).forEach(g => { const skip = liveWk.has(g.week) && (g.bt || []).includes("official"); if (!by.has(g.week)) by.set(g.week, { kind: liveWk.has(g.week) ? "live" : "backtest", items: [] }); by.get(g.week).items.push({ id: g.id, r: skip ? undefined : (g.d || {}).official }); });
   const ok = WT.length && WT.every(w => {
     const b = by.get(w.week); if (!b) return false;
     return b.items.filter(x => x.r > 0).length === w.rec.official[0] && b.items.filter(x => x.r < 0).length === w.rec.official[1];
@@ -1459,12 +1463,12 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
   const HM = (D.hawk_models || []).filter(([m]) => ST.some(r => r.hk && r.hk[m]));   // Market Hawk comparison columns
   const hcell = (r, m) => { const x = r.hk && r.hk[m]; if (!x) return '<td class="r">—</td>'; const c = x[0] > x[1] ? "pos" : x[0] < x[1] ? "neg" : ""; return `<td class="r ${c}${x[2] + x[3] ? "" : " bt"}">${x[0]}–${x[1]}</td>`; };
   const hsum = (rows, i) => HM.map(([m]) => rows.reduce((a, r) => { const x = r.hk && r.hk[m]; return x ? [a[0] + x[i], a[1] + x[i + 1]] : a; }, [0, 0]));
-  const live = ST.filter(r => r.kind !== "backtest");   // live weeks plus the week 6 fill (backtest for live games a model had no pick for)
+  const live = ST.filter(r => r.kind === "live");   // picked before lock only
   $("#season-tab").className = "gridt";
   $("#season-tab").innerHTML = `<thead><tr><th>Week</th>${SM.map(([, l]) => `<th class="r">${esc(l)}</th>`).join("")}${HM.map(([, l]) => `<th class="r" title="Market Hawk model, tracked for comparison only">${esc(l)} <span class="tag">MH</span></th>`).join("")}</tr></thead><tbody>` +
     ST.map(r => `<tr class="${r.kind !== "live" ? "bt" : ""}"><td>${r.week}${r.kind === "backtest" ? ' <span class="tag">backtest</span>' : r.kind === "fill" ? ' <span class="tag">backtest fill</span>' : ""}</td>${SM.map(([k]) => cell(r.rec[k])).join("")}${HM.map(([m]) => hcell(r, m)).join("")}</tr>`).join("") +
     `<tr class="tot"><td>Live total</td>${sum(live).map(cell).join("")}${hsum(ST, 2).map(cell).join("")}</tr><tr class="tot bt"><td>With backtest</td>${sum(ST).map(cell).join("")}${hsum(ST, 0).map(cell).join("")}</tr></tbody>`;
-  $("#season-note").textContent = "Wins–losses against the pool line, green above .500 and red below. Backtest weeks (faded) were not picked live: each model was re-run as it would have been at lock on the real pool lines, so only live weeks count toward the record. Player (v3) skips games where the injury report was not out at the pick. The week 6 “backtest fill” row covers the nine live games where Key-number, v1 or v3 had no pick (no market line at lock); it counts in the live total so every model is compared on the same games, as in the chips. ARI@LA had no pick at all and sits in the week 6 backtest row." + (HM.length ? " The MH columns are the Market Hawk models, tracked for comparison only: each week is every game with a pool line, a faded cell is a rerun after the games (the first five were the best 5 of 17 on weeks 1–13; R3+QB was added later), and their Live total row counts only predictions written before lock." : "");
+  $("#season-note").textContent = "Wins–losses against the pool line, green above .500 and red below. Faded rows were not picked live: weeks 1–2 are replays on the real pool lines, and a “backtest fill” row holds the games of that week a model had no live pick for. Live total counts picks made before lock; With backtest adds every faded row and matches the season chart. Player (v3) live rows skip games where the injury report was not out at the pick." + (HM.length ? " The MH columns are the Market Hawk models, tracked for comparison only: each week is every game with a pool line, a faded cell is a rerun after the games (the first five were the best 5 of 17 on weeks 1–13; R3+QB was added later), and their Live total row counts only predictions written before lock." : "");
 })();
 
 $("#foot").textContent = `Week ${D.week}, ${D.season}. Data as of ${D.updated}.`;

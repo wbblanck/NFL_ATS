@@ -153,40 +153,26 @@ def render(rows: list[dict], season: int, week: int, live: dict, updated: dt.dat
                       "xp": r.get("proj_why"), "hy": hy, "hysrc": hysrc, "hres": _result_char(g.get("hybrid")),
                       "kn": r.get("keynum_pick"), "kres": _result_char(g.get("shadow_result")),
                       "hk": hawk.get(r["game_id"], [])})
-    # Week 6 games a tracked model has no live pick for have a backtest pick (engine.picks.curve, 'bt'). Owner rule
-    # (2026-11-26, audit A): standings show live picks only; the backtest fill is named in the note and never added.
-    fill = {}
-    for g in (curve or {}).get("games", []):
-        if g.get("kind") == "backtest":
-            continue
-        for key in g.get("bt", []):
-            r = (g.get("d") or {}).get(key)
-            if r:
-                fw, fl = fill.get(key, (0, 0))
-                fill[key] = (fw + (r > 0), fl + (r < 0))
-
-    def row(label: str, key: str, w: int, l_: int, note: str | None = None) -> dict:
-        fw, fl = fill.get(key, (0, 0))
+    # Standings show live picks only (owner rule 2026-11-26, audit A); backtest fills are on the season chart and table.
+    def row(label: str, w: int, l_: int, note: str | None = None) -> dict:
         out = {"label": label, "W": w, "L": l_}
-        if fw + fl:
-            note = f"live only; week 6 backtest {fw}-{fl} not counted" + (f"; {note}" if note else "")
         if note:
             out["note"] = note
         return out
 
     models = [{"label": "Official pick", "W": live.get("W", 0), "L": live.get("L", 0)}]
-    for label, v, key in (("Team-only projection", V1, "v1"), ("Player projection", V3, "v3")):
+    for label, v in (("Team-only projection", V1), ("Player projection", V3)):
         m = (live.get("projection_models") or {}).get(v)
         if m:
-            models.append(row(label, key, m["W"], m["L"]))
+            models.append(row(label, m["W"], m["L"]))
     if live.get("hybrid"):
         h = live["hybrid"]
-        models.append({**row("Hybrid (tracked)", "hybrid", h["W"], h["L"],
+        models.append({**row("Hybrid (tracked)", h["W"], h["L"],
                              f"differs {h['differ']}: hybrid right {h['hybrid_only']}, pick right {h['live_only']}"),
                        "tracked": True})
     k = live.get("shadow_keynum") or {}
     if k.get("W", 0) + k.get("L", 0):
-        models.append({**row("Key-number (tracked)", "keynum", k["W"], k["L"],
+        models.append({**row("Key-number (tracked)", k["W"], k["L"],
                              f"differs {k['disagreements']}: key-number right {k['keynum_wins_in_disagreements']}, "
                              f"pick right {k['disagreements'] - k['keynum_wins_in_disagreements']}"),
                        "tracked": True})
@@ -1002,9 +988,9 @@ $('ev-m').setAttribute('aria-label',`${D.graded} of ${D.claim_at} games graded`)
   const row=(lab,rec,cls,tot)=>`<tr${cls?` class="${cls}"`:''}><th scope="row">${lab}</th>${M.map(([k])=>cell(rec[k],tot)).join('')}</tr>`;
   $('season-tab').classList.add('sw');
   $('season-tab').innerHTML=`<thead><tr><th>Week</th>${M.map(([k,l])=>`<th title="${esc(l)}">${esc(SHORT[k]||l)}</th>`).join('')}</tr></thead><tbody>`
-    +T.map(w=>row(`W${w.week}${w.kind==='backtest'?'<span class="sw-bt" title="backtest">bt</span>':''}`,w.rec)).join('')
+    +T.map(w=>row(`W${w.week}${w.kind!=='live'?'<span class="sw-bt" title="backtest">bt</span>':''}`,w.rec)).join('')
     +(live.length?row('Live',sum(live),'sw-sum',true):'')+row('Season',sum(T),'sw-sum',true)+'</tbody>';
-  $('season-note').innerHTML=`Wins–losses against the pool line. Green is above .500, red below; deeper means further from even. ${T.some(w=>w.kind==='backtest')?'<span class="sw-bt">bt</span> = backtest week, not picked live: each model re-run as it would have been at lock on the real pool lines. Only live weeks count toward the official record. ':''}Key = key-number variant · v3 = player projection · v1 = team-only projection.`;
+  $('season-note').innerHTML=`Wins–losses against the pool line. Green is above .500, red below; deeper means further from even. ${T.some(w=>w.kind!=='live')?'<span class="sw-bt">bt</span> = backtest picks for games not picked live, graded on the real pool lines. Only live rows count toward the official record. ':''}Key = key-number variant · v3 = player projection · v1 = team-only projection.`;
 })();
 
 (function(){
@@ -1088,7 +1074,7 @@ $('ev-m').setAttribute('aria-label',`${D.graded} of ${D.claim_at} games graded`)
   const ghostPaths=n=>{if(GH&&GH[0].length===n)return GH;const r=rng(2026);GH=Array.from({length:GN},()=>{let c=0;return Array.from({length:n},()=>(c+=r()<.5?-1:1))});return GH};
   const fin=k=>C.cum[k][C.cum[k].length-1],sg=v=>v>0?'+'+v:v<0?'−'+(-v):'0';
   const sw=(c,d,w)=>`<svg width="22" height="6" aria-hidden="true" style="flex:none"><line x1="0" x2="22" y1="3" y2="3" stroke="${c}" stroke-width="${Math.max(2,w)}"${d?` stroke-dasharray="${d}"`:''}/></svg>`;
-  $('curve-note').textContent='Cumulative wins minus losses against the pool line, game by game. The band is where a coin-flipper would land 95% of the time. Tap a name to highlight its line. Player (v3) skips games where the injury report was not out at the pick. Weeks marked backtest were not picked live (see Season by week).';
+  $('curve-note').textContent='Cumulative wins minus losses against the pool line, game by game. The band is where a coin-flipper would land 95% of the time. Tap a name to highlight its line. Every line covers every finished game: where a model had no live pick, a backtest fills it (see Season by week).';
   const key=()=>{$('curve-key').innerHTML=`<span><i class="k-band"></i>Luck band (95%)</span>`+S.map(([k,l,c,d,w])=>`<button class="ck${on&&on!==k?' dim':''}" data-k="${k}" aria-pressed="${on===k}">${sw(c,d,w)}${esc(l)} <b>${sg(fin(k))}</b></button>`).join('');
     $('curve-key').querySelectorAll('.ck').forEach(b=>b.onclick=()=>{on=on===b.dataset.k?null:b.dataset.k;key();draw()})};
   $('curve-verdict').textContent=C.verdict||'';
@@ -1116,7 +1102,7 @@ $('ev-m').setAttribute('aria-label',`${D.graded} of ${D.claim_at} games graded`)
     const svg=box.querySelector('svg'),tip=$('ctip'),xh=$('cxh');
     const show=i=>{const px=X(i),gm=C.games[i];xh.removeAttribute('hidden');xh.setAttribute('x1',px);xh.setAttribute('x2',px);
       const rows=S.map(([k,l,c,d,w])=>{const r=(gm.d||{})[k];return `<span class="tr">${sw(c,d,w)}${esc(l)} <b>${sg(C.cum[k][i])}</b>${r==null?'':r>0?' <span class="ok">✓</span>':' <span class="no">✕</span>'}</span>`}).join('');
-      tip.innerHTML=`<b>Week ${gm.week} · ${esc(gm.label)}</b>${gm.kind==='backtest'?' <span class="m hook">backtest</span>':''}${rows}`;
+      tip.innerHTML=`<b>Week ${gm.week} · ${esc(gm.label)}</b>${gm.kind==='backtest'?' <span class="m hook">no live pick</span>':''}${rows}`;
       tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-tw,px-tw/2))+'px'};
     const hide=()=>{tip.hidden=true;xh.setAttribute('hidden','')};
     svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*(W/r.width);
@@ -1136,7 +1122,7 @@ $('ev-m').setAttribute('aria-label',`${D.graded} of ${D.claim_at} games graded`)
     if(ghosts){gprog=REDUCED?1:0;draw();gnote();if(!REDUCED)animG()}else{draw();$('ghost-note').hidden=true}};
   key();draw();if(window.ResizeObserver){let w0=0;new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w&&w!==w0){w0=w;draw()}}).observe($('curve-chart'))}
   $('curve-tab').innerHTML='<thead><tr><th>#</th><th>Game</th>'+S.map(([,l])=>`<th class="n">${esc(l)}</th>`).join('')+'</tr></thead><tbody>'
-    +C.games.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(g.label)}${g.kind==='backtest'?' <span class="m hook">backtest</span>':''}</td>${S.map(([k])=>`<td class="n">${C.cum[k][i]>0?'+':''}${C.cum[k][i]}</td>`).join('')}</tr>`).join('')+'</tbody>';
+    +C.games.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(g.label)}${g.kind==='backtest'?' <span class="m hook">no live pick</span>':''}</td>${S.map(([k])=>`<td class="n">${C.cum[k][i]>0?'+':''}${C.cum[k][i]}</td>`).join('')}</tr>`).join('')+'</tbody>';
 })();
 const half=x=>{const w=Math.floor(x),f=x-w;return f===0.5?(w?w+'½':'½'):num(x,1)};
 
