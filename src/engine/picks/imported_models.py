@@ -1,4 +1,5 @@
-"""Tracked comparisons imported from Market Hawk (docs/imported_models_tracking.md). Never used to pick.
+"""Tracked comparison models: Market Hawk's (docs/imported_models_tracking.md) and the frozen-line models (docs/frozen_line_tracking.md).
+Never used to pick.
 
 Market Hawk predicts the home margin (home minus away points) for each game. This module reads those numbers from
 data/predictions/imported_models.csv, turns each into a side against the pool line, and grades it. Nothing here writes
@@ -30,7 +31,7 @@ KINDS = ("live", "backfill")
 
 # The five registered 2026-12-10 (Will: "Yes set these up as comparisons"). Chosen as the top five of 17 Market Hawk models on
 # 2026 weeks 1-13 against the pool line, so their weeks 1-13 record is selection-biased; only live rows are a fair test.
-MODELS = {
+HAWK = {
     "ridge_v3": "Ridge v3",
     "ridge_v2": "Ridge v2",
     "xgb_v3_huber": "XGBoost v3 (Huber)",
@@ -38,6 +39,16 @@ MODELS = {
     "c5": "Ridge v3 + 3 XGBoost variants",
     "ridge_v3_qb": "Ridge v3 + listed starter",
 }
+# Registered 2026-12-31 (Will: "Add the models to the list that are above 55%"): the designs aimed at the frozen pool line that won over 55% of
+# 1,515 backtest games. Run by engine.frozenline, stored in the same file, graded the same way (docs/frozen_line_tracking.md).
+FROZEN = {
+    "fl_path": "Path: how the line moved",
+    "fl_fair": "Fair: late spread and its price",
+    "fl_logit": "Logit: Fair + small adjustments",
+    "fl_fair_c": "Fair+C: Fair + team strength",
+    "fl_tabpfn": "TabPFN: pretrained table model",
+}
+MODELS = {**HAWK, **FROZEN}
 
 
 def path():

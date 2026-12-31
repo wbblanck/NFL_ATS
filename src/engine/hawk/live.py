@@ -32,6 +32,7 @@ from engine.hawk.walkforward import run_walkforward
 from engine.hawk.weather import FC_HOURS, FC_PRECIP_MM, archived_forecasts
 
 SOURCE = "engine.hawk live run"
+STRENGTH = "frozen_line_inputs.csv"
 
 
 def live_forecast_frame(wk: pd.DataFrame, saved: dict) -> pd.DataFrame:
@@ -98,6 +99,14 @@ def run_live(season: int, week: int, forecast_dir: str | Path, live_forecast: st
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"imported_models_live_{season}_w{week:02d}.csv"
     rows.to_csv(path, index=False)
+    (out / STRENGTH).unlink(missing_ok=True)
+    try:      # team strength for the frozen-line models (docs/frozen_line_tracking.md); it must never cost these models their rows
+        from engine.frozenline.strength import from_ridge
+        c = from_ridge(models[COMPONENTS.index("ridge_v3")], todo.reset_index(drop=True))
+        v3 = pub[pub.model_id == "ridge_v3"].set_index("game_id").pred_home_margin
+        pd.DataFrame({"c": c, "v3": v3.reindex(c.index), "generated_at": now}).rename_axis("game_id").to_csv(out / STRENGTH)
+    except Exception as e:      # noqa: BLE001
+        print(f"team strength not available ({e!r}); the frozen-line models that need it are skipped", flush=True)
     return path, rows
 
 

@@ -29,7 +29,7 @@ def test_due_is_unplayed_games_whose_lock_is_ahead_and_in_the_window_without_row
 
 
 def test_covered_needs_all_five_models_of_any_kind():
-    rows = [{"game_id": "a", "model_id": m} for m in im.MODELS] + [{"game_id": "b", "model_id": "ridge_v3"}]
+    rows = [{"game_id": "a", "model_id": m} for m in im.HAWK] + [{"game_id": "b", "model_id": "ridge_v3"}]
     assert L.covered(rows) == {"a"}
 
 

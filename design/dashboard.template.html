@@ -706,7 +706,7 @@ footer { margin: 56px 0 0; border-top: 1px solid var(--line); padding: 20px 0 40
   </section>
 
   <section id="models" aria-label="Model standings">
-    <div class="head"><h2>Model standings</h2><span class="k">Live games only (Market Hawk rows include reruns) · only the official pick counts</span></div>
+    <div class="head"><h2>Model standings</h2><span class="k">Live games only (Market Hawk and frozen-line rows include reruns) · only the official pick counts</span></div>
     <div class="pane"><div class="tally" id="standings" role="table" aria-label="Model records"></div></div>
   </section>
 
@@ -960,9 +960,8 @@ function modelsHtml(g) {
   if (g.ppick) items.push([g.pver === "proj-players-v3" ? "Player" : "Team-only", g.ppick, g.pres, (g.pflags || "").includes("INJ_STATUS_MISSING")]);
   const diff = !!g.pick && items.slice(1).some(i => i[1] !== g.pick);   // with no official pick there is nothing to differ from
   const main = `<div class="mrow${diff ? " diff" : ""}"><span class="k">Model picks</span>${items.map(([l, t, r, pend], i) => `<span class="mp${i === 0 ? " off" : g.pick && t !== g.pick ? " dif" : ""}"${pend ? ' title="Injury statuses were not published at pick time, so this pick is not counted in the record"' : ""}><em>${l}${pend ? "*" : ""}</em>${t ? logo(t) : ""}<b>${esc(t || "none")}</b>${i && g.pick && t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
-  const hk = g.hk || [];
-  const hkRow = !hk.length ? "" : `<div class="mrow"><span class="k" title="Tracked for comparison only; they never make the pick">Market Hawk</span>${hk.map(([l, t, r, b]) => `<span class="mp${t !== g.pick ? " dif" : ""}"${b === "backfill" ? ' title="Rerun after the games were played, not a live pick"' : b === "late" ? ' title="Written at or after the lock, not counted"' : ""}><em>${l}${b === "backfill" ? " (rerun)" : b === "late" ? " (late)" : ""}</em>${logo(t)}<b>${esc(t)}</b>${t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`;
-  return main + hkRow;
+  const hkRow = (grp, name) => { const hk = (g.hk || []).filter(x => (x[4] || "hawk") === grp); return !hk.length ? "" : `<div class="mrow"><span class="k" title="Tracked for comparison only; they never make the pick">${name}</span>${hk.map(([l, t, r, b]) => `<span class="mp${t !== g.pick ? " dif" : ""}"${b === "backfill" ? ' title="Rerun after the games were played, not a live pick"' : b === "late" ? ' title="Written at or after the lock, not counted"' : ""}><em>${l}${b === "backfill" ? " (rerun)" : b === "late" ? " (late)" : ""}</em>${logo(t)}<b>${esc(t)}</b>${t !== g.pick ? "<u>≠</u>" : ""}${r === "W" ? ' <span class="ok">✓</span>' : r === "L" ? ' <span class="no">✕</span>' : ""}</span>`).join("")}</div>`; };
+  return main + hkRow("hawk", "Market Hawk") + hkRow("frozen", "Frozen line");
 }
 const disagrees = g => (g.hy && g.hy !== g.pick) || (g.kn && g.kn !== g.pick) || (g.ppick && g.ppick !== g.pick);
 function booksHtml(g, det) {
@@ -1106,8 +1105,9 @@ setLive(liveData);
   const S = [["official", "Official pick", "#FFB020", null, 2.6], ["hybrid", "Hybrid", "#3DA5FF", null, 2], ["v1", "Team-only (v1)", "#34D3C0", null, 1.8],
     ["v3", "Player (v3)", "#B794F6", null, 1.8], ["keynum", "Key-number", "#9AA4B2", "6 3", 1.5], ["underdog", "Always the underdog", "#F472B6", "3 3", 1.8], ["favorite", "Always the favorite", "#8993A3", "2 4", 1.4],
     ["home", "Always the home team", "#8993A3", "1 3", 1.4],
-    ...(D.hawk_models || []).map(([m, l], i) => ["hk_" + m, l + " (MH)", ["#F97316", "#A3E635", "#FB7185", "#7DD3FC", "#C4B5FD", "#FDE047"][i % 6], null, 1.6])].filter(s => c.cum[s[0]]);
-  const isHk = k => k.startsWith("hk_");   // Market Hawk comparison models: rerun (backfill) games until their live picks arrive
+    ...(D.hawk_models || []).map(([m, l, grp], i) => ["hk_" + m, l + (grp === "frozen" ? " (FL)" : " (MH)"), ["#F97316", "#A3E635", "#FB7185", "#7DD3FC", "#C4B5FD", "#FDE047", "#2DD4BF", "#E879F9", "#FCA5A5", "#86EFAC", "#93C5FD"][i % 11], null, 1.6])].filter(s => c.cum[s[0]]);
+  const isHk = k => k.startsWith("hk_");   // Market Hawk and frozen-line comparison models: rerun (backfill) games until their live picks arrive
+  const isFl = k => k.startsWith("hk_fl_");
   let on = null; try { on = JSON.parse(localStorage.getItem("nfl_curve_on_v2")); } catch (e) {}
   on = Array.isArray(on) ? on.filter(k => S.some(s => s[0] === k)) : null;
   if (!on || !on.length) on = ["official", "v1", "v3", "underdog"].filter(k => S.some(s => s[0] === k));   // Hybrid and Key-number: tracked variants, off until chosen
@@ -1225,6 +1225,7 @@ setLive(liveData);
   if (c.cum.underdog) { const u = fin("underdog"), inb = Math.abs(u) <= bandOf(n);
     $("#baseline-note").textContent = `Each button shows where its line ends, over all ${n} games; hover it for the record split into live and backtest. Always the underdog is ${sg(u)} to the official ${sg(fin("official"))}, ${inb ? "inside" : "outside"} the ±${bandOf(n)} coin-flip band. It is a no-skill rule, so a gap like this is luck-sized, not a better strategy.`; }
   if (S.some(x => isHk(x[0]))) $("#baseline-note").textContent += " Market Hawk (MH) models are tracked for comparison only and never make the pick. Most of their games are reruns made after the fact (faded and dashed; the first five were chosen as the best 5 of 17 on weeks 1–13, so that part flatters them; R3+QB was added later: Ridge v3 given the listed starting quarterback). Only the bright parts were picked before lock.";
+  if (S.some(x => isFl(x[0]))) $("#baseline-note").textContent += " Frozen-line (FL) models were built on Dec 31 to beat the Tuesday pool line and are comparisons too: weeks 1–16 are a backtest, and they were chosen after those weeks were played, so that part flatters them.";
 })();
 
 /* Weeks: one dot per graded game, in game order. New results since your last visit start gray and pop in. */
@@ -1268,11 +1269,12 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
   const isTrk = m => m.tracked || /\(tracked\)/.test(m.label);
   const all = D.models.map(m => ({ ...m, pct: m.W / (m.W + m.L), net: m.W - m.L }));
   // Market Hawk models (docs/imported_models_tracking.md) are other people's models, not variants: their own divider below.
-  const isHawk = m => m.group === "hawk";
-  const ms = [...all.filter(m => !isTrk(m)), ...all.filter(m => isTrk(m) && !isHawk(m)), ...all.filter(isHawk)],
-    firstTrk = ms.findIndex(isTrk), firstHawk = ms.findIndex(isHawk);
+  const isHawk = m => m.group === "hawk", isFrozen = m => m.group === "frozen";   // frozen: docs/frozen_line_tracking.md
+  const ms = [...all.filter(m => !isTrk(m)), ...all.filter(m => isTrk(m) && !isHawk(m) && !isFrozen(m)), ...all.filter(isFrozen), ...all.filter(isHawk)],
+    firstTrk = ms.findIndex(isTrk), firstHawk = ms.findIndex(isHawk), firstFrozen = ms.findIndex(isFrozen);
   $("#standings").innerHTML = `<div class="tr th" role="row"><div role="columnheader">Model</div><div role="columnheader">W–L</div><div role="columnheader">Win %</div><div role="columnheader">Net</div></div>` +
-    ms.map((m, i) => (i === firstTrk && i !== firstHawk ? `<div class="tr sep" role="row"><div role="cell">Tracked variants of the same move rule, not contenders</div></div>` : "") +
+    ms.map((m, i) => (i === firstTrk && i !== firstHawk && i !== firstFrozen ? `<div class="tr sep" role="row"><div role="cell">Tracked variants of the same move rule, not contenders</div></div>` : "") +
+      (i === firstFrozen ? `<div class="tr sep" role="row"><div role="cell">Frozen-line models, built for the Tuesday pool line, tracked for comparison, not contenders</div></div>` : "") +
       (i === firstHawk ? `<div class="tr sep" role="row"><div role="cell">Market Hawk models, tracked for comparison, not contenders</div></div>` : "") +
       `<div class="tr${i === 0 ? " me" : ""}${isTrk(m) ? " trk" : ""}" role="row"><div class="tn" role="cell">${esc(m.label)}${m.note ? `<small>${esc(m.note)}</small>` : ""}</div>
       <div class="tv" role="cell" data-k="wl${i}"></div><div class="tv" role="cell" data-k="pct${i}"></div><div class="tv net ${m.net > 0 ? "up" : m.net < 0 ? "dn" : ""}" role="cell" data-k="net${i}"></div></div>`).join("");
@@ -1465,10 +1467,10 @@ whenVisible($("#season .split"), () => { const e = CASCADE.dots ? CASCADE.dots()
   const hsum = (rows, i) => HM.map(([m]) => rows.reduce((a, r) => { const x = r.hk && r.hk[m]; return x ? [a[0] + x[i], a[1] + x[i + 1]] : a; }, [0, 0]));
   const live = ST.filter(r => r.kind === "live");   // picked before lock only
   $("#season-tab").className = "gridt";
-  $("#season-tab").innerHTML = `<thead><tr><th>Week</th>${SM.map(([, l]) => `<th class="r">${esc(l)}</th>`).join("")}${HM.map(([, l]) => `<th class="r" title="Market Hawk model, tracked for comparison only">${esc(l)} <span class="tag">MH</span></th>`).join("")}</tr></thead><tbody>` +
+  $("#season-tab").innerHTML = `<thead><tr><th>Week</th>${SM.map(([, l]) => `<th class="r">${esc(l)}</th>`).join("")}${HM.map(([, l, grp]) => `<th class="r" title="${grp === "frozen" ? "Frozen-line" : "Market Hawk"} model, tracked for comparison only">${esc(l)} <span class="tag">${grp === "frozen" ? "FL" : "MH"}</span></th>`).join("")}</tr></thead><tbody>` +
     ST.map(r => `<tr class="${r.kind !== "live" ? "bt" : ""}"><td>${r.week}${r.kind === "backtest" ? ' <span class="tag">backtest</span>' : r.kind === "fill" ? ' <span class="tag">backtest fill</span>' : ""}</td>${SM.map(([k]) => cell(r.rec[k])).join("")}${HM.map(([m]) => hcell(r, m)).join("")}</tr>`).join("") +
     `<tr class="tot"><td>Live total</td>${sum(live).map(cell).join("")}${hsum(ST, 2).map(cell).join("")}</tr><tr class="tot bt"><td>With backtest</td>${sum(ST).map(cell).join("")}${hsum(ST, 0).map(cell).join("")}</tr></tbody>`;
-  $("#season-note").textContent = "Wins–losses against the pool line, green above .500 and red below. Faded rows were not picked live: weeks 1–2 are replays on the real pool lines, and a “backtest fill” row holds the games of that week a model had no live pick for. Live total counts picks made before lock; With backtest adds every faded row and matches the season chart. Player (v3) live rows skip games where the injury report was not out at the pick." + (HM.length ? " The MH columns are the Market Hawk models, tracked for comparison only: each week is every game with a pool line, a faded cell is a rerun after the games (the first five were the best 5 of 17 on weeks 1–13; R3+QB was added later), and their Live total row counts only predictions written before lock." : "");
+  $("#season-note").textContent = "Wins–losses against the pool line, green above .500 and red below. Faded rows were not picked live: weeks 1–2 are replays on the real pool lines, and a “backtest fill” row holds the games of that week a model had no live pick for. Live total counts picks made before lock; With backtest adds every faded row and matches the season chart. Player (v3) live rows skip games where the injury report was not out at the pick." + (HM.length ? " The MH columns are the Market Hawk models, tracked for comparison only: each week is every game with a pool line, a faded cell is a rerun after the games (the first five were the best 5 of 17 on weeks 1–13; R3+QB was added later), and their Live total row counts only predictions written before lock. The FL columns are the frozen-line models, read the same way: weeks 1–16 are a backtest, and they were chosen after those weeks." : "");
 })();
 
 $("#foot").textContent = `Week ${D.week}, ${D.season}. Data as of ${D.updated}.`;
