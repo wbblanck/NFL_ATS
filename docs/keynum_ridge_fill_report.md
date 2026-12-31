@@ -57,3 +57,21 @@ Switching when Ridge v3 is at least 2, 3, 4, 5 or 6 points from the line did not
 (2015-2021: 120-147, 60-79, 30-43, 12-19, 3-9; 2026: 21-26, 12-17, 10-9, 5-5, 4-2).
 
 **Result: no usable signal found.** The +5 in 2026 is within luck, and the same rule lost 11 wins in 2022-2024.
+
+## Ridge v2 instead of Ridge v3
+
+Same scripts and rules with `RIDGE=ridge_v2` (owner request). This is a second look at the same games. **Result: no better.**
+
+| | Ridge v3 | Ridge v2 |
+|---|---|---|
+| Own 2026 record, 240 games, pool line | 132-108 | 127-113 |
+| 2026 games only that model got right (only Key-number right) | 45 (47) | 45 (52) |
+| Fill no-move games, 2026: combined | 134-106 | 134-106 |
+| Fill no-move games, 2015-2024: combined (Key-number alone 1414-1119) | 1424-1109 | 1422-1111 |
+| Learned switching rule, 2026: switched picks, then combined | 23-18, 139-101 | 25-21, 138-102 |
+| Learned switching rule, 2022-2024 (Key-number alone 454-344) | 29-40, 443-355 | 35-60, 429-369 |
+| Learned switching rule, each 2015-2024 season scored by the others | 84-91, 1407-1126 | 84-114, 1384-1149 |
+| Reverse (Ridge main, Key-number when Ridge is within 1 point), 2026 | 123-117 | 119-121 |
+
+The two Ridge models are nearly the same model: v3 is v2 plus weather, and over 2015-2024 their predicted margins are 0.47
+points apart on average.

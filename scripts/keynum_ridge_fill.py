@@ -20,21 +20,23 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sys
 
 import numpy as np
 import pandas as pd
 
+MODEL = os.environ.get("RIDGE", "ridge_v3")      # RIDGE=ridge_v2 reruns everything with Ridge v2 (owner request)
 RULES = ("no move", "small move", "coin flip", "reverse")
 
 
 def ridge(first: int, last: int, out: str) -> None:
     from engine.hawk import games as G
-    from engine.hawk.models import WeatherRidge
+    from engine.hawk.models import EXTERNAL_COLUMNS, RidgeModel, WeatherRidge
     from engine.hawk.walkforward import run_walkforward
     games = G.load_games()
     games = games[(games.season <= last) & games.home_score.notna()].reset_index(drop=True)
-    p = run_walkforward(games, [WeatherRidge("ridge_v3")], list(range(first, last + 1)))
+    p = run_walkforward(games, [RidgeModel("ridge_v2", EXTERNAL_COLUMNS) if MODEL == "ridge_v2" else WeatherRidge()], list(range(first, last + 1)))
     p[["game_id", "season", "week", "pred_margin"]].to_csv(out, index=False)
 
 
@@ -88,7 +90,7 @@ def pool2026() -> pd.DataFrame:
     rows = []
     for g in sched.filter(pl.col("season") == 2026, pl.col("result").is_not_null()).iter_rows(named=True):
         gid = g["game_id"]
-        if gid not in lines or (gid, "ridge_v3") not in cur:
+        if gid not in lines or (gid, MODEL) not in cur:
             continue
         line, margin = lines[gid], g["home_score"] - g["away_score"]
         if margin == -line:
@@ -101,7 +103,7 @@ def pool2026() -> pd.DataFrame:
             mkt = (f.get("market") or {}).get("spread") if isinstance(f.get("market"), dict) else None
         if mkt is None and gid in hyp:
             mkt = hyp[gid]["pinnacle_home_spread"]
-        r = cur[(gid, "ridge_v3")]
+        r = cur[(gid, MODEL)]
         ph = p.get("shadow_p_home_keynum") or (None if mkt in (None, "") else md.cover_probs(float(mkt), line)[0])
         rows.append({"game_id": gid, "season": 2026, "week": g["week"], "line": line, "market": mkt, "p": ph,
                      "margin": margin, "kn": None if kn is None else kn == g["home_team"],
@@ -131,7 +133,7 @@ def wl(pick, cover) -> str:
 def report(x: pd.DataFrame, name: str) -> dict:
     from scipy.stats import binomtest
     x = x.assign(kn=x.kn.astype(bool), rg=x.rg.astype(bool))
-    print(f"\n== {name}: {len(x)} games; Key-number {wl(x.kn, x.cover)}, Ridge v3 {wl(x.rg, x.cover)}")
+    print(f"\n== {name}: {len(x)} games; Key-number {wl(x.kn, x.cover)}, {MODEL} {wl(x.rg, x.cover)}")
     same = x[x.kn == x.rg]
     diff = x[x.kn != x.rg]
     print(f"   same side {len(same)} games {wl(same.kn, same.cover)}; opposite {len(diff)}: Key-number {wl(diff.kn, diff.cover)}")

@@ -19,7 +19,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).parent))
-from keynum_ridge_fill import past, pool2026  # noqa: E402
+from keynum_ridge_fill import MODEL, past, pool2026  # noqa: E402
 
 F = ["move", "lean", "edge", "spread", "week", "kn_dog", "kn_home", "key"]
 
@@ -41,7 +41,7 @@ def show(name, x, d, sw):
     base = int((x.kn == x.cover).sum())
     new, N = base + w - (n - w), len(x)
     p = binomtest(w, n).pvalue if n else 1.0
-    print(f"  {name}: switched {n}, Ridge v3 {w}-{n - w} (p={p:.2f}); Key-number alone {base}-{N - base} -> {new}-{N - new}")
+    print(f"  {name}: switched {n}, {MODEL} {w}-{n - w} (p={p:.2f}); Key-number alone {base}-{N - base} -> {new}-{N - new}")
 
 
 def model():
@@ -56,7 +56,7 @@ print("Who was right (all games)")
 for k, x in sets.items():
     d, s = dis[k], x[x.kn == x.rg]
     print(f"  {k}: {len(x)} games; both right {int((s.kn == s.cover).sum())}, both wrong {int((s.kn != s.cover).sum())}, "
-          f"only Key-number right {int((~d.ridge_right).sum())}, only Ridge v3 right {int(d.ridge_right.sum())}")
+          f"only Key-number right {int((~d.ridge_right).sum())}, only {MODEL} right {int(d.ridge_right.sum())}")
 tr = dis["2015-2021"]
 m = model().fit(tr[F], tr.ridge_right)
 print("Learned rule, fit on 2015-2021 | coefficients", dict(zip(F, m[-1].coef_[0].round(2))))
