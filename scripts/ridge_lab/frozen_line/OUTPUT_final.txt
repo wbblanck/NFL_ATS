@@ -1,0 +1,122 @@
+2022 trained on 4196 rows; weights h, C: [1.021 0.128] | key weights 3,7: [2.54 1.77]
+2026 trained on 4462 rows; weights h, C: [0.979 0.139] | key weights 3,7: [2.64 1.79]
+
+Final 2022 and 2026: 506 games. FOLLOW 286-220 (56.5%)
+  log loss, plain late spread 0.6842
+  FAIR            303-203 (59.9%)  changed picks 51-34 (net +17, p 0.041) | 2022:26-15  2026:25-19 | log loss 0.6840
+  FAIR+C          293-213 (57.9%)  changed picks 52-45 (net +7, p 0.271) | 2022:28-26  2026:24-19 | log loss 0.6844
+  LOGIT           286-220 (56.5%)  changed picks 45-45 (net +0, p 0.542) | 2022:26-25  2026:19-20 | log loss 0.6847
+  TABPFN          290-216 (57.3%)  changed picks 39-35 (net +4, p 0.364) | 2022:22-20  2026:17-15 | log loss 0.6827
+  XGB             271-235 (53.6%)  changed picks 69-84 (net -15, p 0.902) | 2022:36-45  2026:33-39 | log loss 0.6907
+  PATH            300-206 (59.3%)  changed picks 50-36 (net +14, p 0.080) | 2022:25-17  2026:25-19 | log loss 0.6833
+  C only          264-242 (52.2%)  changed picks 99-121 (net -22, p 0.940) | 2022:56-67  2026:43-54 | 
+  Ridge v2 only   269-237 (53.2%)  changed picks 102-119 (net -17, p 0.887) | 2022:60-69  2026:42-50 | 
+  TABPFN-TUE      256-250 (50.6%)  changed picks 75-105 (net -30, p 0.990) | 2022:35-56  2026:40-49 | log loss 0.6927
+
+2026, real pool lines: 240 games. FOLLOW 134-106 (55.8%)
+  log loss, plain late spread 0.6861
+  FAIR            140-100 (58.3%)  changed picks 25-19 (net +6, p 0.226) | 2026:25-19 | log loss 0.6866
+  FAIR+C          139-101 (57.9%)  changed picks 24-19 (net +5, p 0.271) | 2026:24-19 | log loss 0.6884
+  LOGIT           133-107 (55.4%)  changed picks 19-20 (net -1, p 0.625) | 2026:19-20 | log loss 0.6875
+  TABPFN          136-104 (56.7%)  changed picks 17-15 (net +2, p 0.430) | 2026:17-15 | log loss 0.6845
+  XGB             128-112 (53.3%)  changed picks 33-39 (net -6, p 0.795) | 2026:33-39 | log loss 0.6852
+  PATH            140-100 (58.3%)  changed picks 25-19 (net +6, p 0.226) | 2026:25-19 | log loss 0.6866
+  C only          123-117 (51.2%)  changed picks 43-54 (net -11, p 0.889) | 2026:43-54 | 
+  Ridge v2 only   126-114 (52.5%)  changed picks 42-50 (net -8, p 0.826) | 2026:42-50 | 
+  TABPFN-TUE      125-115 (52.1%)  changed picks 40-49 (net -9, p 0.855) | 2026:40-49 | log loss 0.6922
+
+2026, games with a capture near lock: 188 games. FOLLOW 104-84 (55.3%)
+  log loss, plain late spread 0.6851
+  FAIR             110-78 (58.5%)  changed picks 25-19 (net +6, p 0.226) | 2026:25-19 | log loss 0.6858
+  FAIR+C           112-76 (59.6%)  changed picks 21-13 (net +8, p 0.115) | 2026:21-13 | log loss 0.6872
+  LOGIT            107-81 (56.9%)  changed picks 17-14 (net +3, p 0.360) | 2026:17-14 | log loss 0.6860
+  TABPFN           107-81 (56.9%)  changed picks 14-11 (net +3, p 0.345) | 2026:14-11 | log loss 0.6838
+  XGB              107-81 (56.9%)  changed picks 27-24 (net +3, p 0.390) | 2026:27-24 | log loss 0.6827
+  PATH             110-78 (58.5%)  changed picks 25-19 (net +6, p 0.226) | 2026:25-19 | log loss 0.6858
+  C only           100-88 (53.2%)  changed picks 34-38 (net -4, p 0.722) | 2026:34-38 | 
+  Ridge v2 only     98-90 (52.1%)  changed picks 32-38 (net -6, p 0.799) | 2026:32-38 | 
+  TABPFN-TUE        93-95 (49.5%)  changed picks 31-42 (net -11, p 0.920) | 2026:31-42 | log loss 0.6932
+
+no move: 149 games. FOLLOW 73-76 (49.0%)
+  log loss, plain late spread 0.6931
+  FAIR              88-61 (59.1%)  changed picks 47-32 (net +15, p 0.057) | 2022:22-13  2026:25-19 | log loss 0.6919
+  FAIR+C            83-66 (55.7%)  changed picks 44-34 (net +10, p 0.154) | 2022:21-18  2026:23-16 | log loss 0.6916
+  LOGIT             75-74 (50.3%)  changed picks 42-40 (net +2, p 0.456) | 2022:24-20  2026:18-20 | log loss 0.6938
+  TABPFN            80-69 (53.7%)  changed picks 29-22 (net +7, p 0.201) | 2022:13-8  2026:16-14 | log loss 0.6938
+  XGB               75-74 (50.3%)  changed picks 43-41 (net +2, p 0.457) | 2022:18-17  2026:25-24 | log loss 0.6995
+  PATH              84-65 (56.4%)  changed picks 43-32 (net +11, p 0.124) | 2022:18-13  2026:25-19 | log loss 0.6923
+  C only            78-71 (52.3%)  changed picks 42-37 (net +5, p 0.326) | 2022:24-19  2026:18-18 | 
+  Ridge v2 only     77-72 (51.7%)  changed picks 35-31 (net +4, p 0.356) | 2022:25-19  2026:10-12 | 
+  TABPFN-TUE        74-75 (49.7%)  changed picks 1-0 (net +1, p 0.500) | 2022:1-0  2026:0-0 | log loss 0.6936
+
+moved up to half a point: 137 games. FOLLOW 83-54 (60.6%)
+  log loss, plain late spread 0.6819
+  FAIR              84-53 (61.3%)  changed picks 3-2 (net +1, p 0.500) | 2022:3-2  2026:0-0 | log loss 0.6835
+  FAIR+C            79-58 (57.7%)  changed picks 5-9 (net -4, p 0.910) | 2022:5-8  2026:0-1 | log loss 0.6839
+  LOGIT             81-56 (59.1%)  changed picks 2-4 (net -2, p 0.891) | 2022:2-4  2026:0-0 | log loss 0.6835
+  TABPFN            77-60 (56.2%)  changed picks 5-11 (net -6, p 0.962) | 2022:5-11  2026:0-0 | log loss 0.6846
+  XGB               72-65 (52.6%)  changed picks 11-22 (net -11, p 0.982) | 2022:8-15  2026:3-7 | log loss 0.6889
+  PATH              83-54 (60.6%)  changed picks 4-4 (net +0, p 0.637) | 2022:4-4  2026:0-0 | log loss 0.6828
+  C only            63-74 (46.0%)  changed picks 19-39 (net -20, p 0.997) | 2022:9-24  2026:10-15 | 
+  Ridge v2 only     66-71 (48.2%)  changed picks 22-39 (net -17, p 0.990) | 2022:11-26  2026:11-13 | 
+  TABPFN-TUE        62-75 (45.3%)  changed picks 26-47 (net -21, p 0.995) | 2022:13-26  2026:13-21 | log loss 0.6975
+
+moved more: 220 games. FOLLOW 130-90 (59.1%)
+  log loss, plain late spread 0.6795
+  FAIR             131-89 (59.5%)  changed picks 1-0 (net +1, p 0.500) | 2022:1-0  2026:0-0 | log loss 0.6790
+  FAIR+C           131-89 (59.5%)  changed picks 3-2 (net +1, p 0.500) | 2022:2-0  2026:1-2 | log loss 0.6799
+  LOGIT            130-90 (59.1%)  changed picks 1-1 (net +0, p 0.750) | 2022:0-1  2026:1-0 | log loss 0.6794
+  TABPFN           133-87 (60.5%)  changed picks 5-2 (net +3, p 0.227) | 2022:4-1  2026:1-1 | log loss 0.6741
+  XGB              124-96 (56.4%)  changed picks 15-21 (net -6, p 0.879) | 2022:10-13  2026:5-8 | log loss 0.6859
+  PATH             133-87 (60.5%)  changed picks 3-0 (net +3, p 0.125) | 2022:3-0  2026:0-0 | log loss 0.6775
+  C only           123-97 (55.9%)  changed picks 38-45 (net -7, p 0.810) | 2022:23-24  2026:15-21 | 
+  Ridge v2 only    126-94 (57.3%)  changed picks 45-49 (net -4, p 0.697) | 2022:24-24  2026:21-25 | 
+  TABPFN-TUE      120-100 (54.5%)  changed picks 48-58 (net -10, p 0.857) | 2022:21-30  2026:27-28 | log loss 0.6890
+
+L set by: half: 130 games. FOLLOW 74-56 (56.9%)
+  log loss, plain late spread 0.6892
+  FAIR              77-53 (59.2%)  changed picks 11-8 (net +3, p 0.324) | 2022:11-8 | log loss 0.6876
+  FAIR+C            74-56 (56.9%)  changed picks 13-13 (net +0, p 0.577) | 2022:13-13 | log loss 0.6865
+  LOGIT             74-56 (56.9%)  changed picks 13-13 (net +0, p 0.577) | 2022:13-13 | log loss 0.6894
+  TABPFN            74-56 (56.9%)  changed picks 11-11 (net +0, p 0.584) | 2022:11-11 | log loss 0.6922
+  XGB               67-63 (51.5%)  changed picks 17-24 (net -7, p 0.894) | 2022:17-24 | log loss 0.7050
+  PATH              75-55 (57.7%)  changed picks 10-9 (net +1, p 0.500) | 2022:10-9 | log loss 0.6859
+  C only            65-65 (50.0%)  changed picks 28-37 (net -9, p 0.893) | 2022:28-37 | 
+  Ridge v2 only     65-65 (50.0%)  changed picks 27-36 (net -9, p 0.896) | 2022:27-36 | 
+  TABPFN-TUE        68-62 (52.3%)  changed picks 17-23 (net -6, p 0.866) | 2022:17-23 | log loss 0.6924
+
+L set by: juice: 60 games. FOLLOW 35-25 (58.3%)
+  log loss, plain late spread 0.6772
+  FAIR              40-20 (66.7%)  changed picks 9-4 (net +5, p 0.133) | 2022:9-4 | log loss 0.6778
+  FAIR+C            37-23 (61.7%)  changed picks 9-7 (net +2, p 0.402) | 2022:9-7 | log loss 0.6744
+  LOGIT             38-22 (63.3%)  changed picks 9-6 (net +3, p 0.304) | 2022:9-6 | log loss 0.6749
+  TABPFN            35-25 (58.3%)  changed picks 5-5 (net +0, p 0.623) | 2022:5-5 | log loss 0.6827
+  XGB               34-26 (56.7%)  changed picks 8-9 (net -1, p 0.685) | 2022:8-9 | log loss 0.6892
+  PATH              38-22 (63.3%)  changed picks 7-4 (net +3, p 0.274) | 2022:7-4 | log loss 0.6773
+  C only            39-21 (65.0%)  changed picks 16-12 (net +4, p 0.286) | 2022:16-12 | 
+  Ridge v2 only     39-21 (65.0%)  changed picks 16-12 (net +4, p 0.286) | 2022:16-12 | 
+  TABPFN-TUE        26-34 (43.3%)  changed picks 7-16 (net -9, p 0.983) | 2022:7-16 | log loss 0.6941
+
+L set by: moneyline: 76 games. FOLLOW 43-33 (56.6%)
+  log loss, plain late spread 0.6749
+  FAIR              46-30 (60.5%)  changed picks 6-3 (net +3, p 0.254) | 2022:6-3 | log loss 0.6747
+  FAIR+C            43-33 (56.6%)  changed picks 6-6 (net +0, p 0.613) | 2022:6-6 | log loss 0.6761
+  LOGIT             41-35 (53.9%)  changed picks 4-6 (net -2, p 0.828) | 2022:4-6 | log loss 0.6759
+  TABPFN            45-31 (59.2%)  changed picks 6-4 (net +2, p 0.377) | 2022:6-4 | log loss 0.6609
+  XGB               42-34 (55.3%)  changed picks 11-12 (net -1, p 0.661) | 2022:11-12 | log loss 0.6846
+  PATH              47-29 (61.8%)  changed picks 8-4 (net +4, p 0.194) | 2022:8-4 | log loss 0.6729
+  C only            37-39 (48.7%)  changed picks 12-18 (net -6, p 0.900) | 2022:12-18 | 
+  Ridge v2 only     39-37 (51.3%)  changed picks 17-21 (net -4, p 0.791) | 2022:17-21 | 
+  TABPFN-TUE        37-39 (48.7%)  changed picks 11-17 (net -6, p 0.908) | 2022:11-17 | log loss 0.6933
+
+L set by: real: 240 games. FOLLOW 134-106 (55.8%)
+  log loss, plain late spread 0.6861
+  FAIR            140-100 (58.3%)  changed picks 25-19 (net +6, p 0.226) | 2026:25-19 | log loss 0.6866
+  FAIR+C          139-101 (57.9%)  changed picks 24-19 (net +5, p 0.271) | 2026:24-19 | log loss 0.6884
+  LOGIT           133-107 (55.4%)  changed picks 19-20 (net -1, p 0.625) | 2026:19-20 | log loss 0.6875
+  TABPFN          136-104 (56.7%)  changed picks 17-15 (net +2, p 0.430) | 2026:17-15 | log loss 0.6845
+  XGB             128-112 (53.3%)  changed picks 33-39 (net -6, p 0.795) | 2026:33-39 | log loss 0.6852
+  PATH            140-100 (58.3%)  changed picks 25-19 (net +6, p 0.226) | 2026:25-19 | log loss 0.6866
+  C only          123-117 (51.2%)  changed picks 43-54 (net -11, p 0.889) | 2026:43-54 | 
+  Ridge v2 only   126-114 (52.5%)  changed picks 42-50 (net -8, p 0.826) | 2026:42-50 | 
+  TABPFN-TUE      125-115 (52.1%)  changed picks 40-49 (net -9, p 0.855) | 2026:40-49 | log loss 0.6922
