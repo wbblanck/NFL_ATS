@@ -1,7 +1,7 @@
 """Season table for the dashboard: each model's record by week. Live weeks come from the graded picks;
-2026 weeks 1-2 (before live tracking) come from the backtest in data/backtests/early2026.json and are marked. Week 6
-games where a model has no live pick are filled from data/backtests/week6_fill.json: a 'fill' row for live games
-(counted in the dashboard's live totals, labelled) and a backtest row for ARI@LA, which had no pick row."""
+2026 weeks 1-2 (before live tracking) come from the backtest in data/backtests/early2026.json and are marked. Later
+games where a model has no live pick (engine.picks.curve.fill) go in a separate 'fill' row for that week, so the live
+rows stay live only and live plus fill plus backtest covers the same games for every model."""
 from __future__ import annotations
 
 import json
@@ -33,8 +33,8 @@ def fill_rows(season: int) -> dict:
 
 
 def build(graded: list[dict], season: int, hawk: dict | None = None, weeks_of: dict | None = None) -> list[dict]:
-    """[{week, kind: 'backtest'|'fill'|'live', rec: {model: [W, L]}}] in week order. 'fill' holds the week 6 backtest
-    for live games a model had no pick for; it counts toward the live totals on the dashboard."""
+    """[{week, kind: 'backtest'|'fill'|'live', rec: {model: [W, L]}}] in week order. 'fill' holds the backtest picks
+    for games of a live week that a model had no live pick for; it is not part of the live totals."""
     weeks: dict[tuple[int, str], dict] = {}
 
     def add_bt(r: dict, models, kind: str = "backtest") -> None:
@@ -47,11 +47,8 @@ def build(graded: list[dict], season: int, hawk: dict | None = None, weeks_of: d
         add_bt(r, [m for m, _ in MODELS])
     live = {r.get("game_id"): r for r in graded if int(r["season"]) == season}
     for gid, r in fill_rows(season).items():          # only the models with no live pick for that game
-        g = live.get(gid)
-        if g is None:                                 # no pick row at all (ARI@LA): a plain backtest game
-            add_bt(r, [m for m, _ in MODELS])
-        else:                                         # a live game: the fill counts toward the live totals
-            add_bt(r, [m for m, _ in MODELS if not _wl(g.get(LIVE_KEY[m]))], kind="fill")
+        g = live.get(gid) or {}                       # {} for a game with no pick row at all
+        add_bt(r, [m for m, _ in MODELS if not _wl(g.get(LIVE_KEY[m]))], kind="fill")
     for r in graded:
         if int(r["season"]) != season:
             continue

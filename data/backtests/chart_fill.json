@@ -1,0 +1,451 @@
+{
+ "source": "HYPOTHETICAL picks for games a chart series has no live pick for, made after the games from inputs dated before kickoff (rules: src/engine/picks/chart_fill.py). Used only by the dashboard's season chart and season-by-week table, marked as backtest; never part of the official or live record.",
+ "games": [
+  {
+   "game_id": "2026_03_ATL_GB",
+   "week": 3,
+   "line": -6.5,
+   "covered": "ATL",
+   "how": {},
+   "official": "ATL",
+   "market": {
+    "spread": -5.0,
+    "source": "reconstruction",
+    "as_of": "2026-09-24T23:55:00+00:00"
+   },
+   "keynum": "ATL",
+   "v1": "ATL",
+   "v3": "ATL",
+   "hybrid": "ATL"
+  },
+  {
+   "game_id": "2026_04_ARI_NYG",
+   "week": 4,
+   "line": 0.5,
+   "covered": "NYG",
+   "how": {
+    "v3": "picked at lock, no injury report"
+   },
+   "v3": "NYG"
+  },
+  {
+   "game_id": "2026_04_ATL_NO",
+   "week": 4,
+   "line": -2.5,
+   "covered": "ATL",
+   "how": {},
+   "official": "ATL",
+   "market": {
+    "spread": -1.0,
+    "source": "reconstruction",
+    "as_of": "2026-10-05T23:55:00+00:00"
+   },
+   "keynum": "ATL",
+   "v1": "NO",
+   "v3": "ATL",
+   "hybrid": "ATL"
+  },
+  {
+   "game_id": "2026_04_PIT_CLE",
+   "week": 4,
+   "line": 2.5,
+   "covered": "CLE",
+   "how": {
+    "v3": "picked at lock, no injury report"
+   },
+   "v3": "CLE"
+  },
+  {
+   "game_id": "2026_05_BAL_ATL",
+   "week": 5,
+   "line": -2.5,
+   "covered": "BAL",
+   "how": {},
+   "official": "ATL",
+   "market": {
+    "spread": -3.5,
+    "source": "reconstruction",
+    "as_of": "2026-10-12T00:00:00+00:00"
+   },
+   "keynum": "ATL",
+   "v1": "BAL",
+   "v3": "ATL",
+   "hybrid": "ATL"
+  },
+  {
+   "game_id": "2026_05_DEN_LAC",
+   "week": 5,
+   "line": 3.5,
+   "covered": "DEN",
+   "how": {},
+   "official": "DEN",
+   "market": {
+    "spread": 3.5,
+    "source": "reconstruction",
+    "as_of": "2026-10-11T19:45:00+00:00"
+   },
+   "keynum": "LAC",
+   "v1": "DEN",
+   "v3": "DEN",
+   "hybrid": "DEN"
+  },
+  {
+   "game_id": "2026_05_DET_ARI",
+   "week": 5,
+   "line": 4.5,
+   "covered": "DET",
+   "how": {},
+   "official": "DET",
+   "market": {
+    "spread": 5.0,
+    "source": "reconstruction",
+    "as_of": "2026-10-11T20:05:00+00:00"
+   },
+   "keynum": "ARI",
+   "v1": "ARI",
+   "v3": "DET",
+   "hybrid": "ARI"
+  },
+  {
+   "game_id": "2026_05_SF_SEA",
+   "week": 5,
+   "line": -2.5,
+   "covered": "SF",
+   "how": {},
+   "official": "SEA",
+   "market": {
+    "spread": -3.0,
+    "source": "reconstruction",
+    "as_of": "2026-10-11T20:05:00+00:00"
+   },
+   "keynum": "SEA",
+   "v1": "SF",
+   "v3": "SF",
+   "hybrid": "SF"
+  },
+  {
+   "game_id": "2026_07_CIN_BAL",
+   "week": 7,
+   "line": -2.5,
+   "covered": "CIN",
+   "how": {
+    "v3": "picked at lock, no injury report"
+   },
+   "v3": "CIN"
+  },
+  {
+   "game_id": "2026_07_GB_DET",
+   "week": 7,
+   "line": -3.5,
+   "covered": "GB",
+   "how": {},
+   "official": "DET",
+   "market": {
+    "spread": -4.5,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-10-25T20:10:00+00:00"
+   },
+   "keynum": "GB",
+   "v1": "GB",
+   "v3": "GB",
+   "hybrid": "DET"
+  },
+  {
+   "game_id": "2026_07_LA_LV",
+   "week": 7,
+   "line": 4.5,
+   "covered": "LA",
+   "how": {},
+   "official": "LV",
+   "market": {
+    "spread": 3.0,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-10-25T20:10:00+00:00"
+   },
+   "keynum": "LV",
+   "v1": "LA",
+   "v3": "LV",
+   "hybrid": "LV"
+  },
+  {
+   "game_id": "2026_07_PIT_NO",
+   "week": 7,
+   "line": 3.5,
+   "covered": "PIT",
+   "how": {},
+   "official": "NO",
+   "market": {
+    "spread": 3.0,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-10-25T13:15:00+00:00"
+   },
+   "keynum": "NO",
+   "v1": "PIT",
+   "v3": "PIT",
+   "hybrid": "PIT"
+  },
+  {
+   "game_id": "2026_09_HOU_LAC",
+   "week": 9,
+   "line": 4.5,
+   "covered": "HOU",
+   "how": {},
+   "v1": "HOU",
+   "v3": "HOU"
+  },
+  {
+   "game_id": "2026_09_LV_SF",
+   "week": 9,
+   "line": -9.5,
+   "covered": "SF",
+   "how": {},
+   "v1": "LV",
+   "v3": "LV"
+  },
+  {
+   "game_id": "2026_10_LA_ARI",
+   "week": 10,
+   "line": 9.5,
+   "covered": "LA",
+   "how": {},
+   "official": "LA",
+   "market": {
+    "spread": 10.0,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-11-15T20:50:00+00:00"
+   },
+   "keynum": "ARI",
+   "v1": "ARI",
+   "v3": "ARI",
+   "hybrid": "ARI"
+  },
+  {
+   "game_id": "2026_10_SEA_LV",
+   "week": 10,
+   "line": 3.5,
+   "covered": "SEA",
+   "how": {},
+   "official": "SEA",
+   "market": {
+    "spread": 6.5,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-11-15T20:50:00+00:00"
+   },
+   "keynum": "SEA",
+   "v1": "SEA",
+   "v3": "SEA",
+   "hybrid": "SEA"
+  },
+  {
+   "game_id": "2026_10_SF_DAL",
+   "week": 10,
+   "line": 4.5,
+   "covered": "SF",
+   "how": {},
+   "official": "DAL",
+   "market": {
+    "spread": 3.5,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-11-15T21:10:00+00:00"
+   },
+   "keynum": "DAL",
+   "v1": "SF",
+   "v3": "SF",
+   "hybrid": "DAL"
+  },
+  {
+   "game_id": "2026_11_JAX_NYG",
+   "week": 11,
+   "line": 6.5,
+   "covered": "NYG",
+   "how": {
+    "v3": "picked at lock, no injury report"
+   },
+   "v3": "JAX"
+  },
+  {
+   "game_id": "2026_11_PIT_PHI",
+   "week": 11,
+   "line": 4.5,
+   "covered": "PHI",
+   "how": {},
+   "official": "PHI",
+   "market": {
+    "spread": 3.5,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-11-22T17:45:00+00:00"
+   },
+   "keynum": "PHI",
+   "v1": "PIT",
+   "v3": "PIT",
+   "hybrid": "PHI"
+  },
+  {
+   "game_id": "2026_12_CAR_TB",
+   "week": 12,
+   "line": -2.5,
+   "covered": "CAR",
+   "how": {},
+   "v1": "TB",
+   "v3": "TB"
+  },
+  {
+   "game_id": "2026_12_CHI_DET",
+   "week": 12,
+   "line": 2.5,
+   "covered": "CHI",
+   "how": {},
+   "official": "DET",
+   "market": {
+    "spread": 1.5,
+    "source": "capture:median",
+    "as_of": "2026-11-25T23:46:18.545294+00:00"
+   },
+   "keynum": "DET",
+   "v1": "DET",
+   "v3": "DET",
+   "hybrid": "DET"
+  },
+  {
+   "game_id": "2026_12_GB_LA",
+   "week": 12,
+   "line": -2.5,
+   "covered": "LA",
+   "how": {},
+   "official": "GB",
+   "market": {
+    "spread": -2.5,
+    "source": "oddspapi history:pinnacle",
+    "as_of": "2026-11-26T00:45:00+00:00"
+   },
+   "keynum": "LA",
+   "v1": "LA",
+   "v3": "LA",
+   "hybrid": "LA"
+  },
+  {
+   "game_id": "2026_12_PHI_DAL",
+   "week": 12,
+   "line": -8.5,
+   "covered": "PHI",
+   "how": {},
+   "v1": "PHI",
+   "v3": "PHI"
+  },
+  {
+   "game_id": "2026_14_KC_CIN",
+   "week": 14,
+   "line": 2.5,
+   "covered": "CIN",
+   "how": {
+    "v3": "picked at lock, no injury report"
+   },
+   "v3": "KC"
+  },
+  {
+   "game_id": "2026_15_CHI_BUF",
+   "week": 15,
+   "line": -2.5,
+   "covered": "BUF",
+   "how": {},
+   "official": "BUF",
+   "market": {
+    "spread": -3.5,
+    "source": "capture:median",
+    "as_of": "2026-12-19T19:16:13.404969+00:00"
+   },
+   "keynum": "BUF",
+   "v1": "BUF",
+   "v3": "BUF",
+   "hybrid": "BUF"
+  },
+  {
+   "game_id": "2026_15_DAL_LA",
+   "week": 15,
+   "line": -3.5,
+   "covered": "LA",
+   "how": {},
+   "official": "DAL",
+   "market": {
+    "spread": -3.5,
+    "source": "capture:median",
+    "as_of": "2026-12-20T19:33:30.060407+00:00"
+   },
+   "keynum": "DAL",
+   "v1": "LA",
+   "v3": "LA",
+   "hybrid": "LA"
+  },
+  {
+   "game_id": "2026_15_DEN_LV",
+   "week": 15,
+   "line": 6.5,
+   "covered": "LV",
+   "how": {},
+   "official": "DEN",
+   "market": {
+    "spread": 6.5,
+    "source": "capture:median",
+    "as_of": "2026-12-20T19:33:30.060407+00:00"
+   },
+   "keynum": "LV",
+   "v1": "DEN",
+   "v3": "DEN",
+   "hybrid": "DEN"
+  },
+  {
+   "game_id": "2026_15_NYJ_ARI",
+   "week": 15,
+   "line": 3.5,
+   "covered": "NYJ",
+   "how": {},
+   "v1": "ARI",
+   "v3": "ARI"
+  },
+  {
+   "game_id": "2026_15_SEA_PHI",
+   "week": 15,
+   "line": 11.5,
+   "covered": "PHI",
+   "how": {},
+   "official": "SEA",
+   "market": {
+    "spread": 11.5,
+    "source": "capture:median",
+    "as_of": "2026-12-19T19:16:13.404969+00:00"
+   },
+   "keynum": "PHI",
+   "v1": "PHI",
+   "v3": "SEA",
+   "hybrid": "PHI"
+  },
+  {
+   "game_id": "2026_16_GB_CHI",
+   "week": 16,
+   "line": -3.5,
+   "covered": "GB",
+   "how": {
+    "official": "early default pick"
+   },
+   "official": "GB",
+   "market": {
+    "spread": -3.5,
+    "source": "default pick",
+    "as_of": "2026-12-22T17:17:34+00:00"
+   },
+   "keynum": "GB",
+   "v1": "CHI",
+   "v3": "CHI",
+   "hybrid": "CHI"
+  },
+  {
+   "game_id": "2026_16_HOU_PHI",
+   "week": 16,
+   "line": 6.5,
+   "covered": "PHI",
+   "how": {},
+   "v1": "PHI",
+   "v3": "HOU"
+  }
+ ]
+}

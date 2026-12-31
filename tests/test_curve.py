@@ -17,8 +17,9 @@ def test_cumulative_and_band(monkeypatch):
                                                           "g2": {"official": "CCC", "hybrid": "DDD"}})
     out = curve.build(sched, 2026, [])
     # g1: AAA -3.5 won by 10: home covers; g2: CCC -1.5 lost by 7: away covers
-    # backtest games never move the official line (owner rule 2026-11-26); tracked models still use them
-    assert out["cum"]["official"] == [0, 0] and out["cum"]["hybrid"] == [-1, 0]
+    # backtest games fill every series, the official line included (owner rule 2026-12-31), and are marked
+    assert out["cum"]["official"] == [1, 0] and out["cum"]["hybrid"] == [-1, 0]
+    assert all(g["bt"] == ["official", "hybrid"] for g in out["games"])
     assert out["cum"]["favorite"] == [1, 0] and out["cum"]["home"] == [1, 0]
     assert [g["kind"] for g in out["games"]] == ["backtest", "backtest"]
     assert out["band"][0] == 1.96 and "verdict" not in out and out["live_official_graded"] == 0
@@ -56,7 +57,7 @@ def test_week6_fill_marks_models_without_a_live_pick(monkeypatch):
 
 
 def test_verdict_counts_live_official_picks_only(monkeypatch):
-    """A backtest game, a missed game and a week 6 fill must not enter the official series or the verdict."""
+    """Backtest and filled games move the official line, marked, but never enter the verdict or the live count."""
     k = dt.datetime(2026, 9, 6, 17, tzinfo=dt.timezone.utc)
     ids = ["bt1", "live1", "live2", "missed1"]
     sched = pl.DataFrame({"game_id": ids, "season": [2026] * 4, "week": [1, 4, 4, 5],
@@ -70,11 +71,11 @@ def test_verdict_counts_live_official_picks_only(monkeypatch):
     monkeypatch.setattr(curve, "fill", lambda s: {"missed1": {"official": "AAA", "hybrid": "AAA"}})
     graded = [{"game_id": "live1", "hybrid": "AAA W"}, {"game_id": "live2", "hybrid": "AAA W"}]
     out = curve.build(sched, 2026, graded)                           # home covers every game
-    assert out["cum"]["official"] == [0, 1, 0, 0]                    # only live1 (W) and live2 (L) move it
+    assert out["cum"]["official"] == [1, 2, 1, 2]                    # bt1 W, live1 W, live2 L, missed1 W
     assert out["cum"]["hybrid"] == [1, 2, 3, 4]                      # tracked models may still use backtest/fill picks
     assert out["live_official_graded"] == 2
     assert "1-1 on 2 graded" in out["verdict"] and "+0 net wins" in out["verdict"]
-    assert all("official" not in g.get("bt", []) for g in out["games"])
+    assert ["official" in g.get("bt", []) for g in out["games"]] == [True, False, False, True]
 
 
 def test_market_hawk_series_are_extra_lines_that_never_touch_the_house_series_or_verdict(monkeypatch):
@@ -91,9 +92,9 @@ def test_market_hawk_series_are_extra_lines_that_never_touch_the_house_series_or
     out = curve.build(sched, 2026, graded, hawk)
     assert out["cum"]["hk_ridge_v3"] == [1, 2] and out["cum"]["hk_c5"] == [-1, -1]      # g2 has no c5 row: flat
     assert out["cum"]["hk_xgb_v3_huber"] == [0, 0]
-    assert [g.get("hb") for g in out["games"]] == ["backfill", "live"]
+    assert [g.get("bt", []) for g in out["games"]] == [["hk_ridge_v3", "hk_c5"], []]     # marked per model, not per game
     assert out["games"][1]["d"]["hk_ridge_v3"] == 1 and "hk_c5" not in out["games"][1]["d"]
     for key in base["cum"]:                                                              # house series and verdict unchanged
         assert out["cum"][key] == base["cum"][key]
     assert out.get("verdict") == base.get("verdict") and out["live_official_graded"] == base["live_official_graded"]
-    assert "hk_ridge_v3" not in base["cum"] and all("hb" not in g for g in base["games"])
+    assert "hk_ridge_v3" not in base["cum"] and all("bt" not in g for g in base["games"])
