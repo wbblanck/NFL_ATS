@@ -1,0 +1,44 @@
+table /tmp/lab/final.parquet b83ac80d248e (6972, 69) | python 3.13.18 numpy 2.6.0 pandas 3.1.2 sklearn 1.10.0
+2022: quarterback depth charts for 636 team-weeks | Out/Doubtful rows 1234, with a time 100%
+2023: quarterback depth charts for 635 team-weeks | Out/Doubtful rows 1138, with a time 100%
+2024: quarterback depth charts for 636 team-weeks | Out/Doubtful rows 1310, with a time 100%
+
+===== TEST seasons 2022-2024: 815 regular-season games =====
+
+        abs err    rmse   vs opener in the table   vs close             abs err by season
+v2        9.728  12.667   423-375 (53.0%)          398-389 (50.6%)      2022:8.87 2023:10.37 2024:9.94
+v3        9.761  12.667   424-374 (53.1%)          396-391 (50.3%)      2022:8.94 2023:10.38 2024:9.96
+C         9.690  12.663   425-373 (53.3%)          391-396 (49.7%)      2022:8.89 2023:10.30 2024:9.88
+C+qd      9.673  12.652   425-373 (53.3%)          386-401 (49.0%)      2022:8.92 2023:10.27 2024:9.83
+close     9.418  12.390   (815 games with this line); follow the move: 392-285 (57.9%)
+open      9.606  12.672   (815 games with this line)
+
+C vs v2: squared error -0.093 (z -0.07, 54 weeks) | absolute error -0.0374 (z -0.72) | squared error by season 2022:+0.68 2023:-0.89 2024:-0.07
+    changed picks, W-L of C: opener 77-75 (50.7%) | close 68-75 (47.6%)
+C+qd vs C: squared error -0.281 (z -0.56, 54 weeks) | absolute error -0.0168 (z -0.93) | squared error by season 2022:+1.41 2023:-0.72 2024:-1.53
+    changed picks, W-L of C+qd: opener 24-24 (50.0%) | close 27-32 (45.8%)
+reported only:
+C vs v3: squared error -0.104 (z -0.07, 54 weeks) | absolute error -0.0709 (z -1.35) | squared error by season 2022:+0.42 2023:-1.16 2024:+0.43
+    changed picks, W-L of C: opener 89-88 (50.3%) | close 76-81 (48.4%)
+C+qd vs v2: squared error -0.373 (z -0.25, 54 weeks) | absolute error -0.0543 (z -1.00) | squared error by season 2022:+2.09 2023:-1.60 2024:-1.60
+    changed picks, W-L of C+qd: opener 82-80 (50.6%) | close 76-88 (46.3%)
+
+VERDICT (Holm over 2, one-sided 5%, t with weeks-1 df; needs lower absolute error and 2 of 3 seasons)
+  2. C+qd vs C: p 0.2882, Holm p 0.5763 | absolute error lower: True | seasons better 2/3 -> NOT SHOWN
+  1. C vs v2: p 0.4732, Holm p 0.5763 | absolute error lower: True | seasons better 2/3 -> NOT SHOWN
+
+===== REPORTED ONLY 2026: 240 finished games, 240 with a pool line, 240 with a close =====
+
+        abs err    rmse   vs pool line             vs close             abs err by season
+v2        9.770  12.683   126-114 (52.5%)          114-117 (49.4%)      2026:9.77
+v3        9.723  12.623   127-113 (52.9%)          111-120 (48.1%)      2026:9.72
+C         9.640  12.373   123-117 (51.2%)          107-124 (46.3%)      2026:9.64
+close     9.231  11.869   (240 games with this line); follow the move: 95-69 (57.9%)
+open      9.400  12.123   (240 games with this line)
+
+C vs v2: squared error -7.766 (z -2.18, 16 weeks) | absolute error -0.1301 (z -1.03) | squared error by season 2026:-7.77
+    changed picks, W-L of C: opener 32-35 (47.8%) | close 28-35 (44.4%)
+C vs v3: squared error -6.263 (z -1.91, 16 weeks) | absolute error -0.0838 (z -0.68) | squared error by season 2026:-6.26
+    changed picks, W-L of C: opener 30-34 (46.9%) | close 32-36 (47.1%)
+
+saved /tmp/lab/stats/final_predictions.csv 1055 rows
