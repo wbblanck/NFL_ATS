@@ -2,7 +2,7 @@
 
 Research only, 2026-12-31. No picks changed. Rules and code were committed before scoring (`scripts/ridge_lab/frozen_line/PROTOCOL.md`).
 
-**Answer: six new models aimed at the frozen line did not clearly beat following the line move.** The best is about one win a season ahead,
+**Answer: six new models aimed at the frozen line did not clearly beat following the line move.** The best is about two wins a season ahead,
 which is within luck. Models that ignore the late line did much worse.
 
 ## What was graded
@@ -29,7 +29,7 @@ All records are backtests. 2025 was not used, and 2023-2024 have no Tuesday-noon
 | Ridge v2, no late line | 499-510 | 143-123 | 126-114 | 768-747 (50.7%) |
 | TABPFN, no late line | 510-499 | 131-135 | 125-115 | 766-749 (50.6%) |
 
-FAIR and PATH are shown after the tie fix below.
+FAIR and PATH are shown after the tie fix below. PATH could not be built for 2026, so its 2026 picks are FAIR's.
 
 ## The final check first looked like a pass
 
