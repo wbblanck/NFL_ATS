@@ -33,3 +33,27 @@ The reverse order improves Ridge v3 in past seasons but stays behind Key-number 
 - Those seasons were already used for key-number ideas, so they are not a clean test. Ridge v3 uses recorded weather there.
 - Ridge v3 was the best of 17 Market Hawk models on 2026 weeks 1-13, so its 2026 record is flattered.
 - About 22 picks a season change, so a small real gain could not be seen.
+
+## Follow-up: switch only where Key-number is wrong and Ridge v3 is right
+
+Script: `scripts/keynum_ridge_switch.py` (rules committed as a6ad7a2 before the run). Those games are known only after
+the final score, so the question is whether anything known before kickoff points to them.
+
+| Games (graded on) | Opposite picks | Only Key-number right | Only Ridge v3 right | Both wrong |
+|---|---|---|---|---|
+| 2026 weeks 1-16, 240 (pool line) | 92 | 47 | 45 | 61 |
+| 2022-2024, 798 (bet365 opening line) | 332 | 182 | 150 | 194 |
+| 2015-2021, 1,735 (SBRO opening line) | 705 | 383 | 322 | 453 |
+
+With perfect hindsight 2026 would be 179-61. A switching rule learned on 2015-2021 from eight pre-kickoff inputs:
+
+| Tested on | Picks switched | Ridge v3 on those | Key-number alone | With the rule |
+|---|---|---|---|---|
+| 2022-2024 | 69 | 29-40 | 454-344 | 443-355 |
+| 2026 (pool line) | 41 | 23-18 (p = 0.53) | 134-106 | 139-101 |
+| 2015-2024, each season scored by a rule fit on the others | 175 | 84-91 | 1414-1119 | 1407-1126 |
+
+Switching when Ridge v3 is at least 2, 3, 4, 5 or 6 points from the line did not help consistently either
+(2015-2021: 120-147, 60-79, 30-43, 12-19, 3-9; 2026: 21-26, 12-17, 10-9, 5-5, 4-2).
+
+**Result: no usable signal found.** The +5 in 2026 is within luck, and the same rule lost 11 wins in 2022-2024.
