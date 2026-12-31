@@ -1,6 +1,6 @@
 # Improving Ridge v2 and v3: what three experts found
 
-Research only, 2026-12-31. Three Opus 5.6 experts (football analyst, mathematician, statistician) worked separately, challenged each other
+Research only, 2026-12-31. Three experts (football analyst, mathematician, statistician) worked separately, challenged each other
 over three rounds, and agreed on one version to test. The picks and the dashboard are unchanged.
 
 **Answer: they found a more accurate Ridge on 2010-2021, but it did not clearly beat Ridge v2 on the later seasons, and it won no more

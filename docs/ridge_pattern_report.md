@@ -1,6 +1,6 @@
 # When is Ridge right and Key-number wrong? Pattern search
 
-Research only, 2026-12-31. Three Opus 5.6 experts (football analyst, mathematician, statistician) searched separately, then compared notes.
+Research only, 2026-12-31. Three experts (football analyst, mathematician, statistician) searched separately, then compared notes.
 The picks and the dashboard are unchanged.
 
 **Answer: one possible pattern, not proven.** Take Ridge instead of Key-number when all three hold:
