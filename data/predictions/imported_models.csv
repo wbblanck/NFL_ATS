@@ -2639,3 +2639,5 @@ game_id,model_id,pred_home_margin,generated_at,kind,source
 2026_16_WAS_MIN,fl_logit,7.6491,2026-12-31T16:52:23Z,backfill,frozen-line backtest 2026-12-31
 2026_16_WAS_MIN,fl_path,7.1475,2026-12-31T16:52:23Z,backfill,frozen-line backtest 2026-12-31
 2026_16_WAS_MIN,fl_tabpfn,7.4959,2026-12-31T16:52:23Z,backfill,frozen-line backtest 2026-12-31
+2026_17_BAL_CIN,fl_fair,10.5587,2027-01-01T00:56:14Z,live,engine.frozenline live run
+2026_17_BAL_CIN,fl_path,9.6388,2027-01-01T00:56:14Z,live,engine.frozenline live run
