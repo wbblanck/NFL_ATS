@@ -32,6 +32,7 @@ from engine.hawk.live import STRENGTH, run_live
 from engine.picks import imported_models as im
 
 LOCK_LEAD = dt.timedelta(minutes=15)       # kickoff - 15 min, the pool's lock
+REFRESH_RETRY_MINUTES = 12                 # the jobs start about 45 min before the lock and the models run 25 min before it
 
 
 def lock_of(kickoff) -> pd.Timestamp:
@@ -97,13 +98,15 @@ def _save_strength(src: Path, lock: dict) -> None:
 
 def run(window_minutes: float, lead_minutes: float, give_up_minutes: float, work: Path, dry_run: bool,
         refresh: bool = True, now=_utcnow, sleep=time.sleep) -> int:
+    # nflverse files answer 404 for a moment while they are being replaced (2026-12-31: one 404 cost BAL@CIN its rows)
+    tries_end = pd.Timestamp(now()) + pd.Timedelta(minutes=REFRESH_RETRY_MINUTES)
     if refresh:
-        G.download_games(refresh=True)
+        _retry(lambda: G.download_games(refresh=True), tries_end, "nflverse schedule", now, sleep)
     games = G.load_games()
     cur = games[games.kickoff_utc.notna()]
     season = int(cur[cur.home_score.isna()].season.min()) if cur.home_score.isna().any() else int(cur.season.max())
     if refresh:
-        panels.download(season, refresh_seasons=(season,))
+        _retry(lambda: panels.download(season, refresh_seasons=(season,)), tries_end, "nflverse panels", now, sleep)
     rows = im.store.read_rows(im.path())
     todo = due(games[games.season == season], now(), window_minutes, covered(rows))
     if todo.empty:

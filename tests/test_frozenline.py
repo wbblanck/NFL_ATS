@@ -95,6 +95,7 @@ def test_the_lock_run_calls_it_only_after_the_picks_are_pushed_and_sent():
     assert pick < sent < ours
     line = next(x for x in y.splitlines() if "engine.frozenline.run" in x)
     assert "timeout" in line and "||" in line
+    assert y.index("publish-dashboard.yml", ours) > y.index("commit ||", ours)      # the page is rebuilt once the rows are pushed
     # the pick code never imports the comparison
     assert "frozenline" not in (ROOT / "src/engine/picks/final.py").read_text()
 

@@ -97,8 +97,13 @@ jobs:
               notify "$T0"
               # Comparison models for the games just picked, before their lock. Runs only after the picks are saved, pushed and
               # sent, has a time limit, and can never fail or change a pick (docs/frozen_line_tracking.md).
-              timeout 90 python -m engine.frozenline.run --window-minutes 55 || echo "::warning::frozen-line models not run"
-              commit || echo "::warning::frozen-line rows not pushed yet"
+              timeout 90 python -m engine.frozenline.run --window-minutes 55 > frozen.log 2>&1 || echo "::warning::frozen-line models not run"
+              cat frozen.log || true
+              if grep -q "'appended': [1-9]" frozen.log; then
+                # The page build that notify started checked out the repo before these rows existed: push, then build again.
+                commit || echo "::warning::frozen-line rows not pushed yet"
+                gh workflow run publish-dashboard.yml --ref "${GITHUB_REF_NAME}" || echo "dashboard publish not dispatched"
+              fi
               grep -q "^REMAINING 0" pass.log && break
               if ! grep -q "^REMAINING" pass.log; then
                 echo "pass $pass crashed (no REMAINING line); waiting 20 s before retry"

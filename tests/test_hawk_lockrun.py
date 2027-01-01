@@ -54,3 +54,25 @@ def test_retry_gives_up_at_the_deadline_and_never_returns_a_stale_result():
     assert L._retry(flaky, pd.Timestamp(T(11)), "x", now=lambda: clock[0], sleep=adv) == "ok" and len(calls) == 3
     with pytest.raises(SystemExit, match="no rows written"):
         L._retry(lambda: (_ for _ in ()).throw(SystemExit("429")), pd.Timestamp(T(10, 1)), "live forecast", now=lambda: clock[0], sleep=adv)
+
+
+def test_a_brief_nflverse_404_is_retried_not_fatal(monkeypatch, tmp_path):
+    clock = [pd.Timestamp(T(17))]
+    sleep = lambda s: clock.__setitem__(0, clock[0] + pd.Timedelta(seconds=s))
+    calls = {"games": 0, "panels": 0}
+
+    def flaky(name):
+        def f(*a, **k):
+            calls[name] += 1
+            if calls[name] < 3:
+                raise OSError("404 Client Error: Not Found")
+        return f
+    monkeypatch.setattr(L.G, "download_games", flaky("games"))
+    monkeypatch.setattr(L.panels, "download", flaky("panels"))
+    monkeypatch.setattr(L.G, "load_games", lambda: _games().assign(season=2026, home_score=20.0))    # nothing left to play: stops after the refresh
+    monkeypatch.setattr(L.im.store, "read_rows", lambda p: [])
+    assert L.run(55, 25, 8, tmp_path, False, now=lambda: clock[0], sleep=sleep) == 0
+    assert calls == {"games": 3, "panels": 3}
+    monkeypatch.setattr(L.G, "download_games", lambda **k: (_ for _ in ()).throw(OSError("404")))
+    with pytest.raises(SystemExit, match="no rows written"):
+        L.run(55, 25, 8, tmp_path, False, now=lambda: clock[0], sleep=sleep)
